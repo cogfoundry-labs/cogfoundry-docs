@@ -1,0 +1,100 @@
+---
+title: "n8n"
+description: "Use CogFoundry in n8n workflows with the built-in OpenAI Chat Model node."
+icon: "workflow"
+---
+
+<Steps>
+  <Step title="Prepare n8n and your key">
+    Already running n8n? Continue to the next step. Otherwise, follow the [official installation guide](https://docs.n8n.io/deploy/host-n8n/install-options/install-with-npm). For a local setup, install [Node.js 24 LTS](https://nodejs.org/en/download), then start n8n:
+
+    <Tabs>
+      <Tab title="macOS">
+        Open **Terminal** and run:
+
+        ```bash
+        npx n8n
+        ```
+      </Tab>
+      <Tab title="Windows">
+        Open **PowerShell** and run:
+
+        ```powershell
+        npx.cmd n8n
+        ```
+      </Tab>
+      <Tab title="Linux">
+        Open your terminal and run:
+
+        ```bash
+        npx n8n
+        ```
+      </Tab>
+    </Tabs>
+
+    Open [localhost:5678](http://localhost:5678) and complete the owner account setup. If the Assistant setup page appears, choose **Set up later in Settings** to continue. Keep the terminal running while you use n8n. An existing n8n Cloud or self-hosted instance can use the same connection settings below.
+
+    Copy your key from [API Keys](https://console.cogfoundry.ai/api-keys) and check your balance in [Credits](https://console.cogfoundry.ai/credits).
+  </Step>
+  <Step title="Create a test workflow">
+    Create a new workflow. Click **Add first step**, then choose **Trigger manually**. This adds a Manual Trigger, shown on the canvas as **When clicking ‘Execute workflow’**.
+
+    Click **Open nodes panel**, search for **Basic LLM Chain**, and add it after the trigger. Make sure the two nodes are connected.
+
+    Open **Basic LLM Chain**. Set **Source for Prompt (User Message)** to **Define below**, then enter:
+
+    ```text
+    Reply with: Connected to CogFoundry.
+    ```
+
+    Use the **Model** connector below the chain to add **OpenAI Chat Model**.
+  </Step>
+  <Step title="Connect CogFoundry">
+    Open **OpenAI Chat Model**. In its credential selector, choose **Create new credential** to add an **OpenAI** credential. Enter:
+
+    | Field | Value |
+    | --- | --- |
+    | API Key | Your CogFoundry API key |
+    | Base URL | `https://router.cogfoundry.ai/api/v1` |
+    | Organization ID | Leave blank |
+
+    Click **Save**. Close the credential window if it stays open. In **OpenAI Chat Model**, switch **Model** from **From list** to **By ID**, then enter `openai/gpt-5.6-luna`. Turn **Use Responses API** off to use Chat Completions.
+
+    The credential's Base URL applies to model requests. Do not append `/chat/completions` or install a provider-specific community node for this setup.
+  </Step>
+  <Step title="Execute the workflow">
+    Run **Execute workflow**. Open the **Basic LLM Chain** output and check for a model reply, such as:
+
+    ```text
+    Connected to CogFoundry.
+    ```
+
+    <Info>
+      A successful output confirms the connection. Requests use your CogFoundry credits.
+    </Info>
+
+    Name your workflow. You can replace the test prompt with your workflow's input or connect the chain's output to another node.
+  </Step>
+</Steps>
+
+## Frequently asked questions
+
+<AccordionGroup>
+  <Accordion title="Can I use another model?">
+    Select another exact CogFoundry model ID in **OpenAI Chat Model**. Keep **Use Responses API** off for this connection and choose a model that supports Chat Completions. For an AI Agent workflow, the model must also support tool calling.
+  </Accordion>
+
+  <Accordion title="Do I need a CogFoundry community node?">
+    No. The built-in **OpenAI Chat Model** accepts CogFoundry's OpenAI-compatible Base URL and key.
+  </Accordion>
+
+  <Accordion title="Does fetching the model list prove the workflow works?">
+    The list lets you select a model. Execute the workflow and check its output to verify a model request.
+  </Accordion>
+</AccordionGroup>
+
+## Related guides
+
+- [Quickstart](/documentation/model-center/quickstart)
+- [OpenAI Chat Model](https://docs.n8n.io/integrations/builtin/cluster-nodes/sub-nodes/n8n-nodes-langchain.lmchatopenai/)
+- [Basic LLM Chain](https://docs.n8n.io/integrations/builtin/cluster-nodes/root-nodes/n8n-nodes-langchain.chainllm/)
