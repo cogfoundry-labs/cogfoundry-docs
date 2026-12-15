@@ -4,7 +4,7 @@ description: Use CogFoundry models in OpenCode's terminal interface. This guide 
 icon: terminal
 ---
 
-<Steps titleSize="h2">
+<Steps>
   <Step title="Install OpenCode">
     Get OpenCode from the [official installation guide](https://opencode.ai/docs/). Choose the instructions for your operating system.
 
@@ -77,7 +77,7 @@ icon: terminal
     ```json opencode.json
     {
       "$schema": "https://opencode.ai/config.json",
-      "model": "cogfoundry/gpt-4o-mini",
+      "model": "cogfoundry/gpt-5.6-luna",
       "providers": {
         "cogfoundry": {
           "name": "CogFoundry",
@@ -87,9 +87,9 @@ icon: terminal
             "baseURL": "https://router.cogfoundry.ai/api/v1"
           },
           "models": {
-            "gpt-4o-mini": {
-              "name": "GPT-4o mini",
-              "modelID": "openai/gpt-4o-mini"
+            "gpt-5.6-luna": {
+              "name": "GPT-5.6 Luna",
+              "modelID": "openai/gpt-5.6-luna"
             }
           }
         }
@@ -105,8 +105,8 @@ icon: terminal
     | --- | --- |
     | API format | OpenAI-compatible Chat Completions |
     | Base URL | `https://router.cogfoundry.ai/api/v1` |
-    | Model sent to CogFoundry | `openai/gpt-4o-mini` |
-    | Model selected in OpenCode | `cogfoundry/gpt-4o-mini` |
+    | Model sent to CogFoundry | `openai/gpt-5.6-luna` |
+    | Model selected in OpenCode | `cogfoundry/gpt-5.6-luna` |
 
     The OpenCode model name is a local alias. `modelID` supplies the exact CogFoundry model ID. The client adds `/chat/completions` to the base URL.
   </Step>
@@ -137,7 +137,7 @@ icon: terminal
       </Tab>
     </Tabs>
 
-    `--standalone` starts a private server with the key from this terminal. In OpenCode, run `/models` and select **GPT-4o mini** under **CogFoundry**.
+    `--standalone` starts a private server with the key from this terminal. In OpenCode, run `/models` and select **GPT-5.6 Luna** under **CogFoundry**.
 
     Send this prompt:
 
@@ -183,7 +183,12 @@ icon: terminal
 ## Related guides
 
 <Columns cols={3}>
-  <Card title="Quickstart" icon="rocket" href="/documentation/model-center/quickstart" horizontal />
-  <Card title="Cline" icon="bot" href="/documentation/model-center/cline" horizontal />
-  <Card title="OpenCode provider configuration" icon="external-link" href="https://opencode.ai/docs/providers/" horizontal />
+  <Card title="Quickstart" icon="rocket" horizontal href="/documentation/model-center/quickstart">
+  </Card>
+
+  <Card title="Cline" icon="bot" horizontal href="/documentation/model-center/cline">
+  </Card>
+
+  <Card title="OpenCode provider configuration" icon="external-link" horizontal href="https://opencode.ai/docs/providers/">
+  </Card>
 </Columns>
