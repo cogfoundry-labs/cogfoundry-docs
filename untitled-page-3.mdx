@@ -1,0 +1,86 @@
+---
+title: "LobeHub (LobeChat)"
+description: "Use your CogFoundry API key in LobeHub by adding a custom OpenAI-compatible provider."
+icon: "messages"
+---
+
+<Steps>
+  <Step title="Open LobeHub and prepare your key">
+    Open [LobeHub](https://app.lobehub.com/) in your browser and sign in. The steps below use LobeHub Cloud.
+
+    Copy your key from [API Keys](https://console.cogfoundry.ai/api-keys) and check your balance in [Credits](https://console.cogfoundry.ai/credits).
+  </Step>
+  <Step title="Add CogFoundry">
+    Open **Settings**, then the provider settings. In LobeHub Cloud, you can go directly to [Provider settings](https://app.lobehub.com/settings/provider/all).
+
+    Click the add button beside the provider search box to open **Create Custom AI Provider**. Enter:
+
+    | Field | Value |
+    | --- | --- |
+    | Provider ID | `cogfoundry` |
+    | Provider Name | `CogFoundry` |
+    | Request Format | `OpenAI` |
+    | Proxy URL | `https://router.cogfoundry.ai/api/v1` |
+    | API Key | Your CogFoundry API key |
+
+    Leave the description and logo blank, then click **Create**. The provider ID cannot be changed after creation.
+
+    On the CogFoundry settings page, keep the provider enabled. Leave **Use Responses API Specification** and **Use Client Request Mode** off for this setup.
+
+    Use the Base URL exactly as shown. Do not append `/chat/completions`.
+  </Step>
+  <Step title="Fetch and enable a model">
+    Click **Fetch models**. Search for:
+
+    ```text
+    openai/gpt-5.6-luna
+    ```
+
+    Turn on the switch beside that model. Fetching the list does not enable models automatically.
+  </Step>
+  <Step title="Send a test message">
+    Return to the home page or open a conversation. Click the model selector below the message box, choose the **CogFoundry** provider tab, then select **GPT-5.6 Luna**.
+
+    Send:
+
+    ```text
+    Reply in English with exactly: Connected to CogFoundry. Do not use tools.
+    ```
+
+    A model reply confirms the connection. For example:
+
+    ```text
+    Connected to CogFoundry.
+    ```
+
+    Requests to the selected CogFoundry model use your CogFoundry credits.
+
+    You can also try a short coding prompt:
+
+    ```text
+    Write a Python function named add(a, b) that returns their sum. Include an assertion that add(2, 3) == 5. Answer in English and do not use tools.
+    ```
+  </Step>
+</Steps>
+
+## Frequently asked questions
+
+<AccordionGroup>
+  <Accordion title="Why is a fetched model missing from the conversation selector?">
+    Open the CogFoundry provider settings and enable the model's switch. In the conversation selector, choose the **CogFoundry** tab to see its enabled models.
+  </Accordion>
+
+  <Accordion title="Can I use another model?">
+    Fetch the CogFoundry model list, enable the model you want, then select it under the **CogFoundry** tab in your conversation. Keep the full model ID, including its provider prefix. See [Models & pricing](https://cogfoundry.ai/en/models/) for current options.
+  </Accordion>
+
+  <Accordion title="What if LobeHub says another task is still running?">
+    Wait for that task to finish, then send your message again. LobeHub limits simultaneous tasks according to your plan.
+  </Accordion>
+</AccordionGroup>
+
+## Related guides
+
+- [Quickstart](/documentation/model-center/quickstart)
+- [CogFoundry models & pricing](https://cogfoundry.ai/en/models/)
+- [LobeHub source and releases](https://github.com/lobehub/lobehub)
