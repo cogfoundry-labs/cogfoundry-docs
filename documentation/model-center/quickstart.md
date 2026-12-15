@@ -12,6 +12,7 @@ CogFoundry is a production-grade AI execution platform offering built-in queue a
   <Card title="Use your preferred tool" icon="terminal" href="#use-an-ai-tool">
     Connect Codex Desktop or Claude Code.
   </Card>
+
   <Card title="Build with the API" icon="code" href="#call-the-api">
     Send a request with Python, Node.js, or cURL.
   </Card>
@@ -43,6 +44,7 @@ Choose your tool and follow its setup guide. [Prepare a key and balance](#prepar
   <Card title="Codex Desktop" icon="terminal" href="/documentation/model-center/codex-desktop">
     Web to Agent, CC Switch, or manual configuration.
   </Card>
+
   <Card title="Claude Code" icon="terminal" href="/documentation/model-center/claude-code">
     Configure the Anthropic-compatible connection.
   </Card>
@@ -56,7 +58,7 @@ Use the URL and settings in the matching guide. Codex and Claude Code use differ
 
 ## Call the API
 
-This example uses the OpenAI-compatible Chat Completions API and `openai/gpt-4o-mini`. [Prepare a key and balance](#prepare-your-account-and-key) first.
+This example uses the OpenAI-compatible Chat Completions API and openai/gpt-5.6-luna. [Prepare a key and balance](#prepare-your-account-and-key) first.
 
 | Field | Value |
 | --- | --- |
@@ -125,15 +127,15 @@ Choose one option below. Run its install and example commands in the same window
     ```python
     import os
     from openai import OpenAI
-
+    
     client = OpenAI(
         api_key=os.environ["COGFOUNDRY_API_KEY"],
         base_url="https://router.cogfoundry.ai/api/v1",
         timeout=120.0,
     )
-
+    
     response = client.chat.completions.create(
-        model="openai/gpt-4o-mini",
+        model="openai/gpt-5.6-luna",
         messages=[{"role": "user", "content": "Say hello in one short sentence."}],
     )
     print(response.choices[0].message.content)
@@ -185,15 +187,15 @@ Choose one option below. Run its install and example commands in the same window
 
     ```javascript
     import OpenAI from "openai";
-
+    
     const client = new OpenAI({
       apiKey: process.env.COGFOUNDRY_API_KEY,
       baseURL: "https://router.cogfoundry.ai/api/v1",
       timeout: 120_000,
     });
-
+    
     const response = await client.chat.completions.create({
-      model: "openai/gpt-4o-mini",
+      model: "openai/gpt-5.6-luna",
       messages: [{ role: "user", content: "Say hello in one short sentence." }],
     });
     console.log(response.choices[0].message.content);
@@ -216,7 +218,7 @@ Choose one option below. Run its install and example commands in the same window
           -H "Authorization: Bearer $COGFOUNDRY_API_KEY" \
           -H "Content-Type: application/json" \
           -d '{
-            "model": "openai/gpt-4o-mini",
+            "model": "openai/gpt-5.6-luna",
             "messages": [
               { "role": "user", "content": "Say hello in one short sentence." }
             ]
@@ -228,17 +230,17 @@ Choose one option below. Run its install and example commands in the same window
 
         ```powershell
         $CogRequest = @{
-          model = 'openai/gpt-4o-mini'
+          model = 'openai/gpt-5.6-luna'
           messages = @(
             @{ role = 'user'; content = 'Say hello in one short sentence.' }
           )
         } | ConvertTo-Json -Depth 4
-
+        
         $CogReply = Invoke-RestMethod -Method Post `
           -Uri 'https://router.cogfoundry.ai/api/v1/chat/completions' `
           -Headers @{ Authorization = "Bearer $env:COGFOUNDRY_API_KEY" } `
           -ContentType 'application/json' -Body $CogRequest -TimeoutSec 120
-
+        
         $CogReply.choices[0].message.content
         ```
       </Tab>
@@ -250,7 +252,7 @@ Choose one option below. Run its install and example commands in the same window
           -H "Authorization: Bearer $COGFOUNDRY_API_KEY" \
           -H "Content-Type: application/json" \
           -d '{
-            "model": "openai/gpt-4o-mini",
+            "model": "openai/gpt-5.6-luna",
             "messages": [
               { "role": "user", "content": "Say hello in one short sentence." }
             ]
@@ -319,9 +321,10 @@ Choose one option below. Run its install and example commands in the same window
 ## Next steps
 
 <Columns cols={2}>
-  <Card title="Models & pricing" icon="table" href="https://cogfoundry.ai/en/models/">
+  <Card title={"Models & pricing"} icon="table" href="https://cogfoundry.ai/en/models/">
     Compare capabilities, supported formats, and usage rates.
   </Card>
+
   <Card title="Manage API keys" icon="key" href="https://console.cogfoundry.ai/api-keys">
     Review model access, limits, and key status.
   </Card>
