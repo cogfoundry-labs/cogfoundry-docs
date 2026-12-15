@@ -51,11 +51,11 @@ icon: terminal
             "api": "openai-completions",
             "models": [
               {
-                "id": "openai/gpt-4o-mini",
-                "name": "GPT-4o mini",
+                "id": "openai/gpt-5.6-luna",
+                "name": "GPT-5.6 Luna",
                 "reasoning": false,
                 "input": ["text"],
-                "contextWindow": 128000,
+                "contextWindow": 1050000,
                 "maxTokens": 16384
               }
             ]
@@ -65,7 +65,7 @@ icon: terminal
       "agents": {
         "defaults": {
           "models": {
-            "cogfoundry/openai/gpt-4o-mini": {}
+            "cogfoundry/openai/gpt-5.6-luna": {}
           }
         }
       }
@@ -86,12 +86,12 @@ icon: terminal
 
   <Step title="Select the model">
     ```bash
-    openclaw models set cogfoundry/openai/gpt-4o-mini
+    openclaw models set cogfoundry/openai/gpt-5.6-luna
     openclaw models list
     ```
 
     <Note>
-      The model reference has two parts: the OpenClaw provider ID, `cogfoundry`, followed by the full CogFoundry model ID, `openai/gpt-4o-mini`.
+      The model reference has two parts: the OpenClaw provider ID, `cogfoundry`, followed by the full CogFoundry model ID, `openai/gpt-5.6-luna`.
     </Note>
 
     If you use a running Gateway service, restart it to apply the changes:
@@ -143,7 +143,12 @@ icon: terminal
 ## Related guides
 
 <Columns cols={3}>
-  <Card title="Quickstart" icon="rocket" href="/documentation/model-center/quickstart" horizontal />
-  <Card title="OpenClaw custom providers" icon="external-link" href="https://docs.openclaw.ai/concepts/model-providers/custom-providers" horizontal />
-  <Card title="OpenClaw configuration commands" icon="external-link" href="https://docs.openclaw.ai/cli/config" horizontal />
+  <Card title="Quickstart" icon="rocket" horizontal href="/documentation/model-center/quickstart">
+  </Card>
+
+  <Card title="OpenClaw custom providers" icon="external-link" horizontal href="https://docs.openclaw.ai/concepts/model-providers/custom-providers">
+  </Card>
+
+  <Card title="OpenClaw configuration commands" icon="external-link" horizontal href="https://docs.openclaw.ai/cli/config">
+  </Card>
 </Columns>
