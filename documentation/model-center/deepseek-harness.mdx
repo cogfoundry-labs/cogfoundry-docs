@@ -34,20 +34,20 @@ icon: cpu
 
     | Field | Value |
     | --- | --- |
-    | Model ID | `openai/gpt-4o-mini` |
-    | Display name | `GPT-4o mini` |
-    | Context window | `128000` |
+    | Model ID | `openai/gpt-5.6-luna` |
+    | Display name | `GPT-5.6 Luna` |
+    | Context window | `1050000` |
     | Max output tokens | `16384` |
 
     <Note>
-      These are the CogFoundry catalog limits for GPT-4o mini. Keep other settings at their defaults for this text-only setup.
+      The context window matches the CogFoundry model catalog. The 16,384-token output setting stays within the catalog limit. Keep other settings at their defaults for this text-only setup.
     </Note>
 
     Click **Create provider** to save the configuration.
   </Step>
 
   <Step title="Select the model and test">
-    Close Settings and start a **New session**. Choose a test workspace. Open the model menu beside the message box, open its **Model** submenu, and select **GPT-4o mini** under **CogFoundry**.
+    Close Settings and start a **New session**. Choose a test workspace. Open the model menu beside the message box, open its **Model** submenu, and select **GPT-5.6 Luna** under **CogFoundry**.
 
     Send:
 
@@ -92,7 +92,12 @@ icon: cpu
 ## Related guides
 
 <Columns cols={3}>
-  <Card title="Quickstart" icon="rocket" href="/documentation/model-center/quickstart" horizontal />
-  <Card title="DeepSeek Harness provider settings" icon="external-link" href="https://deepseek-harness.github.io/deepseek-harness/en/guide/providers" horizontal />
-  <Card title="DeepSeek Harness project" icon="external-link" href="https://github.com/deepseek-ai/deepseek-harness" horizontal />
+  <Card title="Quickstart" icon="rocket" horizontal href="/documentation/model-center/quickstart">
+  </Card>
+
+  <Card title="DeepSeek Harness provider settings" icon="external-link" horizontal href="https://deepseek-harness.github.io/deepseek-harness/en/guide/providers">
+  </Card>
+
+  <Card title="DeepSeek Harness project" icon="external-link" horizontal href="https://github.com/deepseek-ai/deepseek-harness">
+  </Card>
 </Columns>
