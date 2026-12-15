@@ -23,7 +23,7 @@ icon: briefcase
     | Provider | Custom |
     | Endpoint | `https://router.cogfoundry.ai/api/v1` |
     | API key | Your CogFoundry API key |
-    | Model name | `openai/gpt-4o-mini` |
+    | Model name | `openai/gpt-5.6-luna` |
 
     <Note>
       Use the full model ID, including `openai/`. Keep **Tool Calling** enabled. Leave **Image Input**, **Reasoning**, and **Custom Protocol** off for this setup; keep the input and output token settings at their defaults.
@@ -61,7 +61,7 @@ icon: briefcase
 
 <AccordionGroup>
   <Accordion title="What goes in Model name?">
-    Enter the exact CogFoundry model ID, such as `openai/gpt-4o-mini`. This field identifies the model sent in API requests.
+    Enter the exact CogFoundry model ID, such as `openai/gpt-5.6-luna`. This field identifies the model sent in API requests.
   </Accordion>
 
   <Accordion title="Can I add another model?">
@@ -78,7 +78,12 @@ icon: briefcase
 ## Related guides
 
 <Columns cols={3}>
-  <Card title="Quickstart" icon="rocket" href="/documentation/model-center/quickstart" horizontal />
-  <Card title="WorkBuddy" icon="external-link" href="https://www.workbuddy.ai/" horizontal />
-  <Card title="Models & pricing" icon="table" href="https://cogfoundry.ai/en/models/" horizontal />
+  <Card title="Quickstart" icon="rocket" horizontal href="/documentation/model-center/quickstart">
+  </Card>
+
+  <Card title="WorkBuddy" icon="external-link" horizontal href="https://www.workbuddy.ai/">
+  </Card>
+
+  <Card title={"Models & pricing"} icon="table" horizontal href="https://cogfoundry.ai/en/models/">
+  </Card>
 </Columns>
