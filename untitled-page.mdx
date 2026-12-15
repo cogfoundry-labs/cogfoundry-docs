@@ -1,0 +1,92 @@
+---
+title: "Hermes Agent"
+description: "Connect Hermes Agent to CogFoundry through its custom endpoint settings, then use it for chat and file tasks."
+icon: "terminal"
+---
+
+<Steps>
+  <Step title="Prepare Hermes and your key">
+    Already using Hermes? Continue to the next step. Otherwise, follow the [official installation guide](https://hermesagent.com/docs/getting-started/quickstart) and open a new terminal after installation.
+
+    Copy your key from [API Keys](https://console.cogfoundry.ai/api-keys) and check your balance in [Credits](https://console.cogfoundry.ai/credits).
+
+    Open **Terminal** on macOS or Linux, or **PowerShell** on Windows. Check your installation:
+
+    ```shellscript
+    hermes --version
+    ```
+  </Step>
+  <Step title="Add the CogFoundry endpoint">
+    Run:
+
+    ```bash
+    hermes model
+    ```
+
+    Choose **Custom endpoint (enter URL manually)** from the provider list. Enter the following values when prompted:
+
+    | Prompt | Value |
+    | --- | --- |
+    | API base URL | `https://router.cogfoundry.ai/api/v1` |
+    | API key | Your CogFoundry API key |
+    | API compatibility mode | Chat Completions |
+    | Model | `openai/gpt-5.6-luna` |
+    | Context length in tokens | `1050000` |
+    | Display name | `CogFoundry` |
+
+    At the model prompt, select `openai/gpt-5.6-luna` from the list or type the full ID. Keep the `openai/` prefix. Do not append `/chat/completions` to the Base URL.
+
+    The wizard saves your connection. Hermes stores the key in its `.env` file and references it from `config.yaml`.
+  </Step>
+  <Step title="Test a reply">
+    Run:
+
+    ```bash
+    hermes chat -q "Reply with: Connected to CogFoundry. Do not use any tools." --oneshot
+    ```
+
+    <Info>
+      A model reply confirms the connection. Requests use your CogFoundry credits.
+    </Info>
+
+    For an interactive conversation, run `hermes chat`.
+  </Step>
+  <Step title="Try file tools">
+    Open a terminal in a test folder, then run:
+
+    ```bash
+    hermes chat -t file -q "Create cog-connection-test.txt containing exactly COGFOUNDRY_OK. Read it back and report its contents. Do not modify any other files." --oneshot
+    ```
+
+    Check that `cog-connection-test.txt` exists in that folder and contains `COGFOUNDRY_OK`. Review any permission request before approving an operation.
+  </Step>
+</Steps>
+
+## Frequently asked questions
+
+<AccordionGroup>
+  <Accordion title="Can I use another model?">
+    Run `hermes model`, select your saved CogFoundry endpoint, and choose another exact ID from [Models & pricing](https://cogfoundry.ai/en/models/). Use a model that supports Chat Completions and tool calling for file tasks. Set its context length to the model's published limit.
+  </Accordion>
+
+  <Accordion title="Do I need the OpenRouter or OpenAI provider option?">
+    Choose **Custom endpoint** for this setup. It lets you enter CogFoundry's URL and key directly.
+  </Accordion>
+
+  <Accordion title="Where can I find the saved settings?">
+    Run these commands to print the paths for your installation:
+
+    ```bash
+    hermes config path
+    hermes config env-path
+    ```
+
+    Keep the `.env` file private. Back up both files before editing them manually.
+  </Accordion>
+</AccordionGroup>
+
+## Related guides
+
+- [Quickstart](/documentation/model-center/quickstart)
+- [Hermes provider settings](https://hermesagent.com/docs/integrations/providers)
+- [Models & pricing](https://cogfoundry.ai/en/models/)
