@@ -1,0 +1,1587 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CogFoundry OpenAI-Compatible API",
+    "version": "1.0.0",
+    "description": "The CogFoundry Router OpenAI-compatible API works the same way as the official OpenAI API, except for the Base URL and model IDs.\n\n## Recommended API Selection\n- **Responses API**：Recommended for new general-purpose agents, Codex / Research models, tool calls, web search, and multi-step tasks. It is a unified API for stateful, multimodal workflows that use tools.\n- **Chat Completions API**：Suitable for migrating existing OpenAI SDK projects while continuing to use `messages`, `tools`, `response_format`, streaming, and other parameters.\n- **Embeddings API**：Used for text embeddings, semantic search, RAG retrieval, clustering, and similarity calculations.\n\n## Authentication\nAll APIs use `Authorization: Bearer YOUR_API_KEY`. Set the Base URL to `https://router.cogfoundry.ai/api/v1`.\n\n## Interactive Sections\nWeb search, model routing, and tool calling are covered in separate sections. All use the Chat Completions request body, so their parameters and examples can be viewed directly in the API Explorer."
+  },
+  "servers": [
+    {
+      "url": "https://router.cogfoundry.ai/api/v1",
+      "description": "CogFoundry API Gateway"
+    }
+  ],
+  "security": [
+    {
+      "BearerAuth": []
+    }
+  ],
+  "paths": {
+    "/chat/completions": {
+      "post": {
+        "summary": "OpenAI-Compatible Chat API",
+        "description": "       This API supports chat completions and multi-turn conversations with AI models. CogFoundry offers automatic routing and provider routing for model requests.\n       Tool calling allows the model to select one or more external functions based on context. The model does not execute functions directly; it returns tool call requests and JSON arguments. After application code executes the functions, send the results back to the model as `role: tool` messages. The actual request endpoint remains `POST /v1/chat/completions`;\n       CogFoundry also provides web search. Add \"online_search\": true to the request body to enable it.",
+        "tags": [
+          "Tool Calling"
+        ],
+        "x-actual-path": "/chat/completions",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "model",
+                  "messages"
+                ],
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "description": "Model ID in provider/model-name format.",
+                    "example": "deepseek/deepseek-v4-flash"
+                  },
+                  "messages": {
+                    "type": "array",
+                    "description": "List of messages in a multi-turn conversation.",
+                    "items": {
+                      "$ref": "#/components/schemas/ChatMessage"
+                    }
+                  },
+                  "stream": {
+                    "type": "boolean",
+                    "description": "Whether to use SSE streaming responses.",
+                    "default": false
+                  },
+                  "stream_options": {
+                    "type": "object",
+                    "description": "Streaming options, effective only when stream=true.",
+                    "properties": {
+                      "include_usage": {
+                        "type": "boolean",
+                        "description": "Whether to return usage in the final chunk."
+                      }
+                    }
+                  },
+                  "online_search": {
+                    "type": "boolean",
+                    "description": "Whether to enable web search. Bocha AI Search is used by default.",
+                    "default": false
+                  },
+                  "online_search_options": {
+                    "type": "object",
+                    "description": "Web search options.",
+                    "properties": {
+                      "global": {
+                        "type": "boolean",
+                        "description": "Use Tavily international search when true."
+                      }
+                    }
+                  },
+                  "max_tokens": {
+                    "type": "integer",
+                    "description": "Maximum number of tokens the model can generate."
+                  },
+                  "max_completion_tokens": {
+                    "type": "integer",
+                    "description": "Maximum number of completion tokens a reasoning model can generate."
+                  },
+                  "temperature": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 2,
+                    "description": "Sampling temperature. Higher values produce more random output."
+                  },
+                  "top_p": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Nucleus sampling threshold. Adjusting this together with temperature is generally not recommended."
+                  },
+                  "stop": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    ],
+                    "description": "Stop generation when a specified string is encountered."
+                  },
+                  "n": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 4,
+                    "description": "Generate multiple candidate responses. Supported by some models."
+                  },
+                  "frequency_penalty": {
+                    "type": "number",
+                    "minimum": -2,
+                    "maximum": 2,
+                    "description": "Reduce the likelihood of repeating words."
+                  },
+                  "presence_penalty": {
+                    "type": "number",
+                    "minimum": -2,
+                    "maximum": 2,
+                    "description": "Increase the model's tendency to discuss new topics."
+                  },
+                  "response_format": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "text",
+                          "json_object",
+                          "json_schema"
+                        ]
+                      },
+                      "json_schema": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "schema": {
+                            "type": "object"
+                          },
+                          "strict": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "tools": {
+                    "type": "array",
+                    "description": "List of tools the model can call.",
+                    "items": {
+                      "$ref": "#/components/schemas/ChatTool"
+                    }
+                  },
+                  "tool_choice": {
+                    "description": "Control whether the model calls tools.",
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "auto",
+                          "required"
+                        ]
+                      },
+                      {
+                        "type": "object"
+                      }
+                    ]
+                  },
+                  "parallel_tool_calls": {
+                    "type": "boolean",
+                    "description": "Whether to allow the model to return multiple tool calls in parallel in one response.",
+                    "default": true
+                  },
+                  "auto_route": {
+                    "type": "boolean",
+                    "description": "Whether to automatically route to a model provider.",
+                    "default": true
+                  },
+                  "supplier": {
+                    "type": "string",
+                    "description": "Specify a provider when auto_route=false.",
+                    "enum": [
+                      "DeepSeek",
+                      "Bytedance",
+                      "OpenRouter",
+                      "Ali"
+                    ]
+                  },
+                  "reasoning": {
+                    "type": "object",
+                    "description": "Control thinking mode for supported reasoning models.",
+                    "properties": {
+                      "effort": {
+                        "type": "string",
+                        "enum": [
+                          "low",
+                          "medium",
+                          "high"
+                        ],
+                        "description": "Reasoning effort."
+                      },
+                      "max_tokens": {
+                        "type": "integer",
+                        "description": "Maximum number of reasoning tokens."
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "enabled",
+                          "disabled"
+                        ],
+                        "description": "Enable or disable thinking mode."
+                      }
+                    }
+                  }
+                }
+              },
+              "examples": {
+                "basic": {
+                  "summary": "Minimal Conversation",
+                  "value": {
+                    "model": "deepseek/deepseek-v4-flash",
+                    "messages": [
+                      {
+                        "role": "user",
+                        "content": "Hello, please introduce yourself in one sentence."
+                      }
+                    ]
+                  }
+                },
+                "stream": {
+                  "summary": "Streaming",
+                  "value": {
+                    "model": "deepseek/deepseek-v4-flash",
+                    "messages": [
+                      {
+                        "role": "user",
+                        "content": "Write a short four-line poem about autumn."
+                      }
+                    ],
+                    "stream": true
+                  }
+                },
+                "auto_tool": {
+                  "summary": "Automatic Tool Selection",
+                  "value": {
+                    "model": "openai/gpt-5.2",
+                    "messages": [
+                      {
+                        "role": "user",
+                        "content": "Is today a good day for a night run in Shanghai?"
+                      }
+                    ],
+                    "tools": [
+                      {
+                        "type": "function",
+                        "function": {
+                          "name": "get_current_weather",
+                          "description": "Get current weather for a city",
+                          "parameters": {
+                            "type": "object",
+                            "properties": {
+                              "location": {
+                                "type": "string",
+                                "description": "City name, e.g. Shanghai"
+                              },
+                              "unit": {
+                                "type": "string",
+                                "enum": [
+                                  "celsius",
+                                  "fahrenheit"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "location"
+                            ]
+                          },
+                          "strict": true
+                        }
+                      }
+                    ],
+                    "tool_choice": "auto",
+                    "parallel_tool_calls": true
+                  }
+                },
+                "force_tool": {
+                  "summary": "Specified Function Call",
+                  "value": {
+                    "model": "openai/gpt-5.2",
+                    "messages": [
+                      {
+                        "role": "user",
+                        "content": "Check the weather in Shanghai"
+                      }
+                    ],
+                    "tools": [
+                      {
+                        "type": "function",
+                        "function": {
+                          "name": "get_current_weather",
+                          "description": "Get current weather for a city",
+                          "parameters": {
+                            "type": "object",
+                            "properties": {
+                              "location": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "location"
+                            ]
+                          }
+                        }
+                      }
+                    ],
+                    "tool_choice": {
+                      "type": "function",
+                      "function": {
+                        "name": "get_current_weather"
+                      }
+                    }
+                  }
+                },
+                "tool_result": {
+                  "summary": "Return Tool Results",
+                  "value": {
+                    "model": "openai/gpt-5.2",
+                    "messages": [
+                      {
+                        "role": "user",
+                        "content": "Is today a good day for a night run in Shanghai?"
+                      },
+                      {
+                        "role": "assistant",
+                        "content": "",
+                        "tool_calls": [
+                          {
+                            "id": "call_weather_1",
+                            "type": "function",
+                            "function": {
+                              "name": "get_current_weather",
+                              "arguments": "{\"location\":\"Shanghai\",\"unit\":\"celsius\"}"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "role": "tool",
+                        "tool_call_id": "call_weather_1",
+                        "content": "{\"temp\":18,\"condition\":\"light rain\",\"wind\":\"moderate\"}"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The model returns a regular message or tool calls",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "chatcmpl_xxx",
+                  "object": "chat.completion",
+                  "choices": [
+                    {
+                      "index": 0,
+                      "message": {
+                        "role": "assistant",
+                        "tool_calls": [
+                          {
+                            "id": "call_weather_1",
+                            "type": "function",
+                            "function": {
+                              "name": "get_current_weather",
+                              "arguments": "{\"location\":\"Shanghai\",\"unit\":\"celsius\"}"
+                            }
+                          }
+                        ]
+                      },
+                      "finish_reason": "tool_calls"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "python",
+            "label": "Python · OpenAI SDK",
+            "source": "# pip install openai\nimport os\nfrom openai import OpenAI\n\nclient = OpenAI(\n    base_url=\"https://router.cogfoundry.ai/api/v1\",\n    api_key=os.environ[\"SSY_API_KEY\"],\n)\n\nresp = client.chat.completions.create(\n    model=\"deepseek/deepseek-v4-flash\",\n    messages=[{\"role\": \"user\", \"content\": \"Hello, please introduce yourself in one sentence.\"}],\n)\nprint(resp.choices[0].message.content)"
+          },
+          {
+            "lang": "javascript",
+            "label": "Node.js · OpenAI SDK",
+            "source": "// npm i openai, save as chat.mjs and run node chat.mjs\nimport OpenAI from \"openai\";\n\nconst client = new OpenAI({\n  baseURL: \"https://router.cogfoundry.ai/api/v1\",\n  apiKey: process.env.SSY_API_KEY,\n});\n\nconst resp = await client.chat.completions.create({\n  model: \"deepseek/deepseek-v4-flash\",\n  messages: [{ role: \"user\", content: \"Hello, please introduce yourself in one sentence.\" }],\n});\nconsole.log(resp.choices[0].message.content);"
+          },
+          {
+            "lang": "python",
+            "label": "Streaming · Python",
+            "source": "# pip install openai\nimport os\nfrom openai import OpenAI\n\nclient = OpenAI(base_url=\"https://router.cogfoundry.ai/api/v1\", api_key=os.environ[\"SSY_API_KEY\"])\n\nstream = client.chat.completions.create(\n    model=\"deepseek/deepseek-v4-flash\",\n    messages=[{\"role\": \"user\", \"content\": \"Write a short four-line poem about autumn.\"}],\n    stream=True,\n)\nfor chunk in stream:\n    if chunk.choices and chunk.choices[0].delta.content:\n        print(chunk.choices[0].delta.content, end=\"\", flush=True)\nprint()"
+          }
+        ]
+      }
+    },
+    "/completions": {
+      "post": {
+        "summary": "Completions",
+        "description": "Completions compatibility endpoint. CogFoundry currently uses a messages array to submit content at this endpoint; for standard OpenAI legacy prompt completion, migrate to Chat Completions instead.",
+        "tags": [
+          "Completions"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "model",
+                  "messages"
+                ],
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "example": "deepseek/deepseek-v4-flash"
+                  },
+                  "messages": {
+                    "type": "array",
+                    "description": "Message array. The current /v1/completions compatibility endpoint uses a messages request body.",
+                    "items": {
+                      "$ref": "#/components/schemas/ChatMessage"
+                    }
+                  },
+                  "max_tokens": {
+                    "type": "integer",
+                    "example": 8
+                  },
+                  "stream": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "temperature": {
+                    "type": "number",
+                    "default": 1
+                  }
+                }
+              },
+              "example": {
+                "model": "deepseek/deepseek-v4-flash",
+                "messages": [
+                  {
+                    "role": "user",
+                    "content": "Please reply only with OK."
+                  }
+                ],
+                "max_tokens": 8
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request format"
+          },
+          "401": {
+            "description": "Authentication failed"
+          }
+        }
+      }
+    },
+    "/models": {
+      "get": {
+        "summary": "Get Model List",
+        "description": "Get a list of all models available to the current account. Commonly used to verify whether an API Key is valid.",
+        "tags": [
+          "Models"
+        ],
+        "responses": {
+          "200": {
+            "description": "Model list",
+            "content": {
+              "application/json": {
+                "example": {
+                  "object": "list",
+                  "data": [
+                    {
+                      "id": "deepseek/deepseek-v4-flash",
+                      "object": "model",
+                      "owned_by": "deepseek"
+                    },
+                    {
+                      "id": "anthropic/claude-sonnet-4.6",
+                      "object": "model",
+                      "owned_by": "anthropic"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed"
+          }
+        }
+      }
+    },
+    "/responses": {
+      "post": {
+        "summary": "Responses",
+        "description": "A unified response API suitable for general-purpose agents, Codex / Research models, tool calls, web search, and tasks requiring state across turns.\n\nConsistent with the official OpenAI Responses API: use `input` for user input and `tools` to declare available tools; the response includes an `output` array and text output.\n\nModels that only support `/v1/responses` also appear in the live model list.",
+        "tags": [
+          "Responses"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "model",
+                  "input"
+                ],
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "description": "Model ID for a model that supports /v1/responses.",
+                    "example": "openai/gpt-5.2"
+                  },
+                  "input": {
+                    "description": "User input. A string or an array of inputs containing roles and content.",
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "object"
+                        }
+                      }
+                    ]
+                  },
+                  "instructions": {
+                    "type": "string",
+                    "description": "Developer/system-level instructions."
+                  },
+                  "previous_response_id": {
+                    "type": "string",
+                    "description": "Previous response ID, used to continue the context."
+                  },
+                  "stream": {
+                    "type": "boolean",
+                    "description": "Whether to use a streaming response.",
+                    "default": false
+                  },
+                  "tools": {
+                    "type": "array",
+                    "description": "Available tools. Supports function tools and official built-in tools such as web_search_preview.",
+                    "items": {
+                      "oneOf": [
+                        {
+                          "$ref": "#/components/schemas/ResponseFunctionTool"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "web_search_preview",
+                                "file_search",
+                                "computer_use_preview"
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "tool_choice": {
+                    "description": "Control tool selection.",
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "none",
+                          "required"
+                        ]
+                      },
+                      {
+                        "type": "object"
+                      }
+                    ]
+                  },
+                  "temperature": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 2
+                  },
+                  "top_p": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "max_output_tokens": {
+                    "type": "integer",
+                    "description": "Maximum number of output tokens. The current minimum for OpenAI Responses is typically 16.",
+                    "minimum": 16,
+                    "example": 64
+                  },
+                  "text": {
+                    "type": "object",
+                    "description": "Text output configuration, including JSON schema output format.",
+                    "properties": {
+                      "format": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              },
+              "examples": {
+                "basic": {
+                  "summary": "Minimal Request",
+                  "value": {
+                    "model": "openai/gpt-5.2",
+                    "input": "Hello, please introduce yourself in one sentence."
+                  }
+                },
+                "agent": {
+                  "summary": "General Agent / Codex Task",
+                  "value": {
+                    "model": "openai/gpt-5.2",
+                    "input": "Please read this repository's README and provide a checklist for migrating to the Responses API.",
+                    "max_output_tokens": 64,
+                    "stream": false
+                  }
+                },
+                "function_calling": {
+                  "summary": "Function Call",
+                  "value": {
+                    "model": "openai/gpt-5.2",
+                    "input": "Check today's weather in Shanghai, then give advice on going out.",
+                    "max_output_tokens": 64,
+                    "tools": [
+                      {
+                        "type": "function",
+                        "name": "get_weather",
+                        "description": "Get current weather by city name",
+                        "parameters": {
+                          "type": "object",
+                          "properties": {
+                            "city": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "city"
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseObject"
+                },
+                "example": {
+                  "id": "resp_xxx",
+                  "object": "response",
+                  "model": "openai/gpt-5.2",
+                  "output_text": "Sure, here is the migration checklist...",
+                  "output": [
+                    {
+                      "type": "message",
+                      "role": "assistant",
+                      "content": [
+                        {
+                          "type": "output_text",
+                          "text": "Sure, here is the migration checklist..."
+                        }
+                      ]
+                    }
+                  ],
+                  "usage": {
+                    "input_tokens": 120,
+                    "output_tokens": 320,
+                    "total_tokens": 440
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request format"
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "404": {
+            "description": "Model not found or does not support /v1/responses"
+          },
+          "429": {
+            "description": "Rate limit"
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "python",
+            "label": "Python · OpenAI SDK",
+            "source": "# pip install openai\nimport os\nfrom openai import OpenAI\n\nclient = OpenAI(base_url=\"https://router.cogfoundry.ai/api/v1\", api_key=os.environ[\"SSY_API_KEY\"])\n\nresp = client.responses.create(\n    model=\"openai/gpt-5.2\",\n    input=\"Hello, please introduce yourself in one sentence.\",\n)\nprint(resp.output_text)"
+          }
+        ]
+      }
+    },
+    "/embeddings": {
+      "post": {
+        "summary": "Embeddings",
+        "description": "Text embedding API. Converts a string or an array of strings into embedding vectors, commonly used for semantic retrieval, RAG, clustering, recommendations, and similarity calculations.",
+        "tags": [
+          "Embeddings"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "model",
+                  "input"
+                ],
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "description": "Embedding model ID. Verified working example: openai/text-embedding-3-small.",
+                    "enum": [
+                      "openai/text-embedding-3-small",
+                      "openai/text-embedding-3-large",
+                      "text-embedding-3-small"
+                    ],
+                    "example": "openai/text-embedding-3-small"
+                  },
+                  "input": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    ],
+                    "description": "Text to embed."
+                  },
+                  "encoding_format": {
+                    "type": "string",
+                    "description": "Encoding format for returned vectors."
+                  },
+                  "dimensions": {
+                    "type": "integer",
+                    "description": "Vector dimensions, supported by some models."
+                  }
+                }
+              },
+              "examples": {
+                "string_input": {
+                  "summary": "Single Text",
+                  "value": {
+                    "model": "openai/text-embedding-3-small",
+                    "input": "How to deploy a model with torchserve"
+                  }
+                },
+                "array_input": {
+                  "summary": "Batch Texts",
+                  "value": {
+                    "model": "openai/text-embedding-3-small",
+                    "input": [
+                      "How to deploy a model with torchserve",
+                      "How to train a machine learning model"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmbeddingResponse"
+                },
+                "example": {
+                  "object": "list",
+                  "model": "openai/text-embedding-3-small",
+                  "data": [
+                    {
+                      "object": "embedding",
+                      "index": 0,
+                      "embedding": [
+                        -0.0142,
+                        -0.0095,
+                        -0.0469
+                      ]
+                    }
+                  ],
+                  "usage": {
+                    "prompt_tokens": 13,
+                    "total_tokens": 13
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request parameters, for example an empty input"
+          },
+          "401": {
+            "description": "Authentication failed"
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "python",
+            "label": "Python · OpenAI SDK",
+            "source": "# pip install openai\nimport os\nfrom openai import OpenAI\n\nclient = OpenAI(base_url=\"https://router.cogfoundry.ai/api/v1\", api_key=os.environ[\"SSY_API_KEY\"])\n\nresp = client.embeddings.create(\n    model=\"openai/text-embedding-3-small\",\n    input=\"How to deploy a model with torchserve\",\n)\nprint(len(resp.data[0].embedding))"
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Use the CogFoundry API Key as a Bearer Token",
+        "bearerFormat": "API Key"
+      }
+    },
+    "schemas": {
+      "ChatCompletionRequest": {
+        "type": "object",
+        "required": [
+          "model",
+          "messages"
+        ],
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "Model ID in provider/model-name format.",
+            "example": "deepseek/deepseek-v4-flash"
+          },
+          "messages": {
+            "type": "array",
+            "description": "List of messages in a multi-turn conversation.",
+            "items": {
+              "$ref": "#/components/schemas/ChatMessage"
+            }
+          },
+          "stream": {
+            "type": "boolean",
+            "description": "Whether to use SSE streaming responses.",
+            "default": false
+          },
+          "stream_options": {
+            "type": "object",
+            "description": "Streaming options, effective only when stream=true.",
+            "properties": {
+              "include_usage": {
+                "type": "boolean",
+                "description": "Whether to return usage in the final chunk."
+              }
+            }
+          },
+          "online_search": {
+            "type": "boolean",
+            "description": "Whether to enable web search. Bocha AI Search is used by default.",
+            "default": false
+          },
+          "online_search_options": {
+            "type": "object",
+            "description": "Web search options.",
+            "properties": {
+              "global": {
+                "type": "boolean",
+                "description": "Use Tavily international search when true."
+              }
+            }
+          },
+          "max_tokens": {
+            "type": "integer",
+            "description": "Maximum number of tokens the model can generate."
+          },
+          "max_completion_tokens": {
+            "type": "integer",
+            "description": "Maximum number of completion tokens a reasoning model can generate."
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2,
+            "description": "Sampling temperature. Higher values produce more random output."
+          },
+          "top_p": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Nucleus sampling threshold. Adjusting this together with temperature is generally not recommended."
+          },
+          "stop": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "description": "Stop generation when a specified string is encountered."
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4,
+            "description": "Generate multiple candidate responses. Supported by some models."
+          },
+          "frequency_penalty": {
+            "type": "number",
+            "minimum": -2,
+            "maximum": 2,
+            "description": "Reduce the likelihood of repeating words."
+          },
+          "presence_penalty": {
+            "type": "number",
+            "minimum": -2,
+            "maximum": 2,
+            "description": "Increase the model's tendency to discuss new topics."
+          },
+          "response_format": {
+            "$ref": "#/components/schemas/ResponseFormat"
+          },
+          "tools": {
+            "type": "array",
+            "description": "List of tools the model can call.",
+            "items": {
+              "$ref": "#/components/schemas/ChatTool"
+            }
+          },
+          "tool_choice": {
+            "description": "Control whether the model calls tools.",
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "auto",
+                  "required"
+                ]
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "parallel_tool_calls": {
+            "type": "boolean",
+            "description": "Whether to allow the model to return multiple tool calls in parallel in one response.",
+            "default": true
+          },
+          "auto_route": {
+            "type": "boolean",
+            "description": "Whether to automatically route to a model provider.",
+            "default": true
+          },
+          "supplier": {
+            "type": "string",
+            "description": "Specify a provider when auto_route=false.",
+            "enum": [
+              "DeepSeek",
+              "Bytedance",
+              "OpenRouter",
+              "Ali"
+            ]
+          },
+          "reasoning": {
+            "type": "object",
+            "description": "Control thinking mode for supported reasoning models.",
+            "properties": {
+              "effort": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ],
+                "description": "Reasoning effort."
+              },
+              "max_tokens": {
+                "type": "integer",
+                "description": "Maximum number of reasoning tokens."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "enabled",
+                  "disabled"
+                ],
+                "description": "Enable or disable thinking mode."
+              }
+            }
+          }
+        }
+      },
+      "ChatCompletionResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "chatcmpl-xxx"
+          },
+          "object": {
+            "type": "string",
+            "enum": [
+              "chat.completion",
+              "chat.completion.chunk"
+            ]
+          },
+          "model": {
+            "type": "string",
+            "example": "deepseek/deepseek-v4-flash"
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "index": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "object",
+                  "properties": {
+                    "role": {
+                      "type": "string"
+                    },
+                    "content": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "finish_reason": {
+                  "type": "string",
+                  "enum": [
+                    "stop",
+                    "length",
+                    "tool_calls"
+                  ]
+                }
+              }
+            }
+          },
+          "usage": {
+            "type": "object",
+            "properties": {
+              "prompt_tokens": {
+                "type": "integer"
+              },
+              "completion_tokens": {
+                "type": "integer"
+              },
+              "total_tokens": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      },
+      "CompletionRequest": {
+        "type": "object",
+        "required": [
+          "model",
+          "messages"
+        ],
+        "properties": {
+          "model": {
+            "type": "string",
+            "example": "deepseek/deepseek-v4-flash"
+          },
+          "messages": {
+            "type": "array",
+            "description": "Message array. The current /v1/completions compatibility endpoint uses a messages request body.",
+            "items": {
+              "$ref": "#/components/schemas/ChatMessage"
+            }
+          },
+          "max_tokens": {
+            "type": "integer",
+            "example": 8
+          },
+          "stream": {
+            "type": "boolean",
+            "default": false
+          },
+          "temperature": {
+            "type": "number",
+            "default": 1
+          }
+        }
+      },
+      "ChatMessage": {
+        "type": "object",
+        "required": [
+          "role",
+          "content"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "system",
+              "user",
+              "assistant",
+              "tool"
+            ],
+            "description": "Message role."
+          },
+          "content": {
+            "description": "Message content. A string or an array of multimodal content.",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "text",
+                        "image_url",
+                        "input_audio"
+                      ]
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "image_url": {
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "input_audio": {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "string"
+                        },
+                        "format": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "tool_calls": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ToolCall"
+            }
+          },
+          "tool_call_id": {
+            "type": "string",
+            "description": "Corresponding tool call ID when role=tool."
+          }
+        }
+      },
+      "ChatTool": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "function"
+            ]
+          },
+          "function": {
+            "$ref": "#/components/schemas/FunctionDefinition"
+          }
+        }
+      },
+      "FunctionDefinition": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Function name."
+          },
+          "description": {
+            "type": "string",
+            "description": "Description of the function's purpose."
+          },
+          "parameters": {
+            "type": "object",
+            "description": "JSON Schema parameter definition."
+          },
+          "strict": {
+            "type": "boolean",
+            "description": "Whether to generate arguments strictly according to the parameters JSON Schema."
+          }
+        }
+      },
+      "ToolCall": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "function"
+            ]
+          },
+          "function": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "arguments": {
+                "type": "string",
+                "description": "JSON string arguments."
+              }
+            }
+          }
+        }
+      },
+      "ResponseFormat": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "json_object",
+              "json_schema"
+            ]
+          },
+          "json_schema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "schema": {
+                "type": "object"
+              },
+              "strict": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      },
+      "ResponseCreateRequest": {
+        "type": "object",
+        "required": [
+          "model",
+          "input"
+        ],
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "Model ID for a model that supports /v1/responses.",
+            "example": "openai/gpt-5.2"
+          },
+          "input": {
+            "description": "User input. A string or an array of inputs containing roles and content.",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            ]
+          },
+          "instructions": {
+            "type": "string",
+            "description": "Developer/system-level instructions."
+          },
+          "previous_response_id": {
+            "type": "string",
+            "description": "Previous response ID, used to continue the context."
+          },
+          "stream": {
+            "type": "boolean",
+            "description": "Whether to use a streaming response.",
+            "default": false
+          },
+          "tools": {
+            "type": "array",
+            "description": "Available tools. Supports function tools and official built-in tools such as web_search_preview.",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ResponseFunctionTool"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "web_search_preview",
+                        "file_search",
+                        "computer_use_preview"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "tool_choice": {
+            "description": "Control tool selection.",
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "none",
+                  "required"
+                ]
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "top_p": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "max_output_tokens": {
+            "type": "integer",
+            "description": "Maximum number of output tokens. The current minimum for OpenAI Responses is typically 16.",
+            "minimum": 16,
+            "example": 64
+          },
+          "text": {
+            "type": "object",
+            "description": "Text output configuration, including JSON schema output format.",
+            "properties": {
+              "format": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "ResponseFunctionTool": {
+        "type": "object",
+        "required": [
+          "type",
+          "name"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "function"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "parameters": {
+            "type": "object",
+            "description": "JSON Schema parameter definition."
+          }
+        }
+      },
+      "ResponseObject": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "type": "string",
+            "enum": [
+              "response"
+            ]
+          },
+          "model": {
+            "type": "string"
+          },
+          "output": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "output_text": {
+            "type": "string"
+          },
+          "usage": {
+            "type": "object",
+            "properties": {
+              "input_tokens": {
+                "type": "integer"
+              },
+              "output_tokens": {
+                "type": "integer"
+              },
+              "total_tokens": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      },
+      "EmbeddingRequest": {
+        "type": "object",
+        "required": [
+          "model",
+          "input"
+        ],
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "Embedding model ID. Verified working example: openai/text-embedding-3-small.",
+            "enum": [
+              "openai/text-embedding-3-small",
+              "openai/text-embedding-3-large",
+              "text-embedding-3-small"
+            ],
+            "example": "openai/text-embedding-3-small"
+          },
+          "input": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "description": "Text to embed."
+          },
+          "encoding_format": {
+            "type": "string",
+            "description": "Encoding format for returned vectors."
+          },
+          "dimensions": {
+            "type": "integer",
+            "description": "Vector dimensions, supported by some models."
+          }
+        }
+      },
+      "EmbeddingResponse": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "enum": [
+              "list"
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "object": {
+                  "type": "string"
+                },
+                "index": {
+                  "type": "integer"
+                },
+                "embedding": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          },
+          "model": {
+            "type": "string"
+          },
+          "usage": {
+            "type": "object",
+            "properties": {
+              "prompt_tokens": {
+                "type": "integer"
+              },
+              "total_tokens": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
