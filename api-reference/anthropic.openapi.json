@@ -7,7 +7,8 @@
   },
   "tags": [
     {
-      "name": "Messages API"
+      "name": "Messages API",
+      "description": "Create messages and generate responses using Anthropic-compatible models."
     }
   ],
   "paths": {
@@ -37,17 +38,18 @@
                     "description": "The name of the model to use. Supports all large language models on the CogFoundry platform",
                     "enum": [
                       "anthropic/claude-sonnet-4.5",
-                      "anthropic/claude-sonnet-4"
+                      "anthropic/claude-sonnet-4",
+                      "anthropic/claude-sonnet-5.5"
                     ],
                     "examples": [
-                      "anthropic/claude-sonnet-4.5"
+                      "anthropic/claude-sonnet-5.5"
                     ]
                   },
                   "messages": {
                     "type": "array",
                     "description": "Conversation messages in chronological order. Must start with the user role, and roles must alternate (user/assistant/user/assistant...)",
                     "items": {
-                      "$ref": "#/components/schemas/Claude%20%E8%AF%B7%E6%B1%82%E4%BD%93-Message"
+                      "$ref": "#/components/schemas/ClaudeRequestMessage"
                     },
                     "minItems": 1
                   },
@@ -70,7 +72,7 @@
                         "type": "array",
                         "description": "System prompt (multimodal format), which can include text and cache control markers",
                         "items": {
-                          "$ref": "#/components/schemas/Claude%20%E5%93%8D%E5%BA%94%20-%20messages"
+                          "$ref": "#/components/schemas/ClaudeResponseMessages"
                         }
                       }
                     ],
@@ -126,32 +128,28 @@
                     "type": "array",
                     "description": "List of tools available to the model. The model automatically decides whether to call them based on the user's request.\nEach tool requires a name, description, and JSON Schema for its input parameters",
                     "items": {
-                      "$ref": "#/components/schemas/Claude%20%E8%AF%B7%E6%B1%82%E4%BD%93-Tool"
+                      "$ref": "#/components/schemas/ClaudeRequestTool"
                     }
                   },
                   "tool_choice": {
-                    "oneOf": [
-                      {
-                        "type": "object",
-                        "properties": {
-                          "type": {
-                            "type": "string",
-                            "enum": [
-                              "auto",
-                              "any",
-                              "tool"
-                            ],
-                            "description": "Tool selection mode:\n- auto: The model automatically decides whether to use a tool (default)\n- any: The model must use a tool\n- tool: The model must use the specified tool (requires the name field)"
-                          },
-                          "name": {
-                            "type": "string",
-                            "description": "The name of the required tool when type is tool"
-                          }
-                        },
-                        "required": [
-                          "type"
-                        ]
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "any",
+                          "tool"
+                        ],
+                        "description": "Tool selection mode:\n- auto: The model automatically decides whether to use a tool (default)\n- any: The model must use a tool\n- tool: The model must use the specified tool (requires the name field)"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "The name of the required tool when type is tool"
                       }
+                    },
+                    "required": [
+                      "type"
                     ],
                     "description": "Controls how the model uses tools. Defaults to auto (the model decides)"
                   },
@@ -185,7 +183,7 @@
               "examples": {
                 "simple_text": {
                   "value": {
-                    "model": "anthropic/claude-sonnet-4.5",
+                    "model": "anthropic/claude-sonnet-5.5",
                     "max_tokens": 1024,
                     "messages": [
                       {
@@ -199,7 +197,7 @@
                 },
                 "with_system": {
                   "value": {
-                    "model": "anthropic/claude-sonnet-4.5",
+                    "model": "anthropic/claude-sonnet-5.5",
                     "max_tokens": 1024,
                     "system": "You are a professional Python programming assistant specializing in code optimization and best practices.",
                     "messages": [
@@ -215,7 +213,7 @@
                 },
                 "with_image": {
                   "value": {
-                    "model": "anthropic/claude-sonnet-4.5",
+                    "model": "anthropic/claude-sonnet-5.5",
                     "max_tokens": 2048,
                     "messages": [
                       {
@@ -242,7 +240,7 @@
                 },
                 "with_tools": {
                   "value": {
-                    "model": "anthropic/claude-sonnet-4.5",
+                    "model": "anthropic/claude-sonnet-5.5",
                     "max_tokens": 1024,
                     "tools": [
                       {
@@ -282,7 +280,7 @@
                 },
                 "multi_turn_with_tool": {
                   "value": {
-                    "model": "anthropic/claude-sonnet-4.5",
+                    "model": "anthropic/claude-sonnet-5.5",
                     "max_tokens": 1024,
                     "tools": [
                       {
@@ -337,7 +335,7 @@
                 },
                 "stream": {
                   "value": {
-                    "model": "anthropic/claude-sonnet-4.5",
+                    "model": "anthropic/claude-sonnet-5.5",
                     "max_tokens": 2048,
                     "stream": true,
                     "messages": [
@@ -352,7 +350,7 @@
                 },
                 "with_thinking": {
                   "value": {
-                    "model": "anthropic/claude-sonnet-4.5",
+                    "model": "anthropic/claude-sonnet-5.5",
                     "max_tokens": 16000,
                     "thinking": {
                       "type": "enabled",
@@ -370,7 +368,7 @@
                 },
                 "with_cache": {
                   "value": {
-                    "model": "anthropic/claude-sonnet-4.5",
+                    "model": "anthropic/claude-sonnet-5.5",
                     "max_tokens": 1024,
                     "system": [
                       {
@@ -402,7 +400,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Claude%20%E5%93%8D%E5%BA%94"
+                  "$ref": "#/components/schemas/ClaudeResponse"
                 },
                 "example": {
                   "id": "msg_01XFDUDYJgAACzvnptvVoYEL",
@@ -414,7 +412,7 @@
                       "text": "Hello! I am Claude, an AI assistant developed by Anthropic. I can help with conversations, answering questions, analyzing content, writing code, and many other tasks. How can I help you?"
                     }
                   ],
-                  "model": "anthropic/claude-sonnet-4.5",
+                  "model": "anthropic/claude-sonnet-5.5",
                   "stop_reason": "end_turn",
                   "usage": {
                     "input_tokens": 12,
@@ -426,13 +424,12 @@
               },
               "text/event-stream": {
                 "schema": {
-                  "type": "string",
-                  "description": "Server-Sent Events streaming response, returned when stream: true"
+                  "$ref": "#/components/schemas/ClaudeMessageEventStream"
                 },
                 "examples": {
                   "stream": {
                     "summary": "Streaming Response Example",
-                    "value": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"msg_01XFDUDYJgAACzvnptvVoYEL\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"model\":\"anthropic/claude-sonnet-4.5\",\"usage\":{\"input_tokens\":12,\"output_tokens\":0}}}\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"Hello\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"!\"}}\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\"},\"usage\":{\"output_tokens\":25}}\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"
+                    "value": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"msg_01XFDUDYJgAACzvnptvVoYEL\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"model\":\"anthropic/claude-sonnet-5.5\",\"usage\":{\"input_tokens\":12,\"output_tokens\":0}}}\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"Hello\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"!\"}}\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\"},\"usage\":{\"output_tokens\":25}}\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"
                   }
                 }
               }
@@ -468,7 +465,7 @@
                   "type": "error",
                   "error": {
                     "type": "authentication_error",
-                    "message": "invalid x-api-key"
+                    "message": "invalid bearer token"
                   }
                 }
               }
@@ -514,12 +511,12 @@
           {
             "lang": "python",
             "label": "Python · Anthropic SDK",
-            "source": "# pip install anthropic\nimport os\nimport anthropic\n\nclient = anthropic.Anthropic(\n    base_url=\"https://router.cogfoundry.ai/api/v1\",\n    auth_token=os.environ[\"SSY_API_KEY\"],  # Send as Authorization: Bearer\n)\n\nmsg = client.messages.create(\n    model=\"anthropic/claude-sonnet-4.5\",\n    max_tokens=1024,\n    messages=[{\"role\": \"user\", \"content\": \"Hello, Claude! Please introduce yourself.\"}],\n)\nprint(msg.content[0].text)"
+            "source": "# pip install anthropic\nimport os\nimport anthropic\n\nclient = anthropic.Anthropic(\n    base_url=\"https://router.cogfoundry.ai/api\",\n    auth_token=os.environ[\"SSY_API_KEY\"],  # Send as Authorization: Bearer\n)\n\nmsg = client.messages.create(\n    model=\"anthropic/claude-sonnet-5.5\",\n    max_tokens=1024,\n    messages=[{\"role\": \"user\", \"content\": \"Hello, Claude! Please introduce yourself.\"}],\n)\nprint(msg.content[0].text)"
           },
           {
             "lang": "python",
             "label": "Streaming · Python",
-            "source": "# pip install anthropic\nimport os\nimport anthropic\n\nclient = anthropic.Anthropic(base_url=\"https://router.cogfoundry.ai/api/v1\",\n                             auth_token=os.environ[\"SSY_API_KEY\"])\n\nwith client.messages.stream(\n    model=\"anthropic/claude-sonnet-4.5\",\n    max_tokens=1024,\n    messages=[{\"role\": \"user\", \"content\": \"Write a short four-line poem about autumn.\"}],\n) as stream:\n    for text in stream.text_stream:\n        print(text, end=\"\", flush=True)\nprint()"
+            "source": "# pip install anthropic\nimport os\nimport anthropic\n\nclient = anthropic.Anthropic(base_url=\"https://router.cogfoundry.ai/api\",\n                             auth_token=os.environ[\"SSY_API_KEY\"])\n\nwith client.messages.stream(\n    model=\"anthropic/claude-sonnet-5.5\",\n    max_tokens=1024,\n    messages=[{\"role\": \"user\", \"content\": \"Write a short four-line poem about autumn.\"}],\n) as stream:\n    for text in stream.text_stream:\n        print(text, end=\"\", flush=True)\nprint()"
           }
         ]
       }
@@ -528,144 +525,7 @@
   "webhooks": {},
   "components": {
     "schemas": {
-      "Claude 请求体": {
-        "type": "object",
-        "required": [
-          "model",
-          "messages",
-          "max_tokens"
-        ],
-        "properties": {
-          "model": {
-            "type": "string",
-            "description": "The name of the model to use. Supports all large language models on the CogFoundry platform",
-            "enum": [
-              "anthropic/claude-sonnet-4.5",
-              "anthropic/claude-sonnet-4"
-            ],
-            "examples": [
-              "anthropic/claude-sonnet-4.5"
-            ]
-          },
-          "messages": {
-            "type": "array",
-            "description": "Conversation messages in chronological order. Must start with the user role, and roles must alternate (user/assistant/user/assistant...)",
-            "items": {
-              "$ref": "#/components/schemas/Claude%20%E8%AF%B7%E6%B1%82%E4%BD%93-Message"
-            },
-            "minItems": 1
-          },
-          "max_tokens": {
-            "type": "integer",
-            "description": "Maximum number of tokens in the generated response. This parameter is required for Claude. Limits vary by model:\n- claude-3-5-sonnet: 8192\n- claude-3-opus: 4096\n- claude-3-7-sonnet: 65536 (when extended thinking is supported)",
-            "minimum": 1,
-            "maximum": 65536,
-            "examples": [
-              1024
-            ]
-          },
-          "system": {
-            "oneOf": [
-              {
-                "type": "string",
-                "description": "System prompt (plain text) used to set the model's role, behavior guidelines, background knowledge, and more"
-              },
-              {
-                "type": "array",
-                "description": "System prompt (multimodal format), which can include text and cache control markers",
-                "items": {
-                  "$ref": "#/components/schemas/Claude%20%E5%93%8D%E5%BA%94%20-%20messages"
-                }
-              }
-            ],
-            "description": "System prompt that sets the model's behavior before the conversation begins. It can be a text string or an array of content blocks (for prompt caching)"
-          },
-          "temperature": {
-            "type": "number",
-            "description": "Sampling temperature, which controls output randomness. Higher values produce more random output; lower values produce more deterministic output.\n- 0.0: Nearly deterministic output, suitable for tasks requiring consistency\n- 1.0: Default value, balancing creativity and consistency\n- Use cases: use a high temperature for creative writing and a low temperature for code generation",
-            "minimum": 0,
-            "maximum": 1,
-            "default": 1,
-            "examples": [
-              0.7
-            ]
-          },
-          "top_p": {
-            "type": "number",
-            "description": "Nucleus sampling parameter. The model samples from the smallest set of tokens whose cumulative probability reaches top_p.\n- 0.1: Consider only the most likely 10% of tokens\n- 1.0: Consider all tokens\n- It is recommended to adjust only one of temperature and top_p",
-            "minimum": 0,
-            "maximum": 1,
-            "examples": [
-              0.9
-            ]
-          },
-          "top_k": {
-            "type": "integer",
-            "description": "Top-K sampling parameter. The model samples only from the K tokens with the highest probabilities.\n- Smaller values produce more conservative output\n- Larger values produce more diverse output\n- Set to 0 or leave unset for no limit",
-            "minimum": 0,
-            "examples": [
-              40
-            ]
-          },
-          "stop_sequences": {
-            "type": "array",
-            "description": "Custom stop sequences. Generation stops immediately when the model generates one of these strings. Up to 4 stop sequences can be specified.\nUse cases: restricting output format, controlling generation length, and more",
-            "items": {
-              "type": "string"
-            },
-            "maxItems": 4,
-            "examples": [
-              [
-                "\n\nHuman:",
-                "\n\nAssistant:"
-              ]
-            ]
-          },
-          "stream": {
-            "type": "boolean",
-            "description": "Whether to use streaming responses (Server-Sent Events).\n- true: Receive model output in real time; suitable for long-form generation\n- false: Wait for the complete response and return it at once",
-            "default": false
-          },
-          "tools": {
-            "type": "array",
-            "description": "List of tools available to the model. The model automatically decides whether to call them based on the user's request.\nEach tool requires a name, description, and JSON Schema for its input parameters",
-            "items": {
-              "$ref": "#/components/schemas/Claude%20%E8%AF%B7%E6%B1%82%E4%BD%93-Tool"
-            }
-          },
-          "tool_choice": {
-            "oneOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "enum": [
-                      "auto",
-                      "any",
-                      "tool"
-                    ],
-                    "description": "Tool selection mode:\n- auto: The model automatically decides whether to use a tool (default)\n- any: The model must use a tool\n- tool: The model must use the specified tool (requires the name field)"
-                  },
-                  "name": {
-                    "type": "string",
-                    "description": "The name of the required tool when type is tool"
-                  }
-                },
-                "required": [
-                  "type"
-                ]
-              }
-            ],
-            "description": "Controls how the model uses tools. Defaults to auto (the model decides)"
-          },
-          "thinking": {
-            "$ref": "#/components/schemas/Claude%20%E8%AF%B7%E6%B1%82%E4%BD%93-Thinking",
-            "description": "Extended thinking configuration. When enabled, the model performs deeper internal reasoning"
-          }
-        }
-      },
-      "Claude 请求体-Message": {
+      "ClaudeRequestMessage": {
         "type": "object",
         "required": [
           "role",
@@ -690,7 +550,7 @@
                 "type": "array",
                 "description": "Multimodal content - may include text, images, tool calls, tool results, and other types",
                 "items": {
-                  "$ref": "#/components/schemas/Claude%20%E5%93%8D%E5%BA%94%20-%20messages"
+                  "$ref": "#/components/schemas/ClaudeResponseMessages"
                 }
               }
             ],
@@ -698,7 +558,7 @@
           }
         }
       },
-      "Claude 响应 - messages": {
+      "ClaudeResponseMessages": {
         "type": "object",
         "properties": {
           "type": {
@@ -717,7 +577,7 @@
             "description": "Text content (required when type is text)"
           },
           "source": {
-            "$ref": "#/components/schemas/Claude%20%E5%93%8D%E5%BA%94%20-%20MessageSource",
+            "$ref": "#/components/schemas/ClaudeResponseMessageSource",
             "description": "Image source (required when type is image)"
           },
           "id": {
@@ -759,7 +619,7 @@
           }
         }
       },
-      "Claude 响应 - MessageSource": {
+      "ClaudeResponseMessageSource": {
         "type": "object",
         "required": [
           "type"
@@ -796,7 +656,7 @@
           }
         }
       },
-      "Claude 请求体-Tool": {
+      "ClaudeRequestTool": {
         "type": "object",
         "required": [
           "name",
@@ -842,32 +702,7 @@
           }
         }
       },
-      "Claude 请求体-Thinking": {
-        "type": "object",
-        "required": [
-          "type"
-        ],
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "enabled",
-              "disabled"
-            ],
-            "description": "Whether to enable extended thinking:\n- enabled: Enabled; the model performs deeper reasoning\n- disabled: Disabled (default)"
-          },
-          "budget_tokens": {
-            "type": "integer",
-            "description": "Thinking budget in tokens. Limits the maximum number of tokens available for the model's internal reasoning.\nRange: 0-10000\nNote: thinking tokens count toward total token usage",
-            "minimum": 0,
-            "maximum": 10000,
-            "examples": [
-              5000
-            ]
-          }
-        }
-      },
-      "Claude 响应": {
+      "ClaudeResponse": {
         "type": "object",
         "properties": {
           "id": {
@@ -895,14 +730,14 @@
             "type": "array",
             "description": "Array of response content. May contain text, tool calls, thinking, and other types of content blocks",
             "items": {
-              "$ref": "#/components/schemas/Claude%20%E5%93%8D%E5%BA%94%20-%20messages"
+              "$ref": "#/components/schemas/ClaudeResponseMessages"
             }
           },
           "model": {
             "type": "string",
             "description": "Name of the model actually used",
             "examples": [
-              "anthropic/claude-sonnet-4.5"
+              "anthropic/claude-sonnet-5.5"
             ]
           },
           "stop_reason": {
@@ -916,12 +751,12 @@
             "description": "Reason generation stopped:\n- end_turn: The model naturally finished its response\n- max_tokens: Reached the max_tokens limit\n- stop_sequence: Encountered a stop sequence\n- tool_use: The model requested a tool"
           },
           "usage": {
-            "$ref": "#/components/schemas/Claude%20%E5%93%8D%E5%BA%94-Usage",
+            "$ref": "#/components/schemas/ClaudeResponseUsage",
             "description": "Token usage statistics"
           }
         }
       },
-      "Claude 响应-Usage": {
+      "ClaudeResponseUsage": {
         "type": "object",
         "properties": {
           "input_tokens": {
@@ -975,12 +810,16 @@
             }
           }
         }
+      },
+      "ClaudeMessageEventStream": {
+        "type": "string",
+        "description": "Server-Sent Events streaming response, returned when stream: true"
       }
     },
     "responses": {},
     "securitySchemes": {
       "bearerAuth": {
-        "description": "Authenticate using a Bearer Token",
+        "description": "Use the CogFoundry API Key as a Bearer Token.",
         "scheme": "bearer",
         "type": "http"
       }
@@ -988,7 +827,7 @@
   },
   "servers": [
     {
-      "url": "https://router.cogfoundry.ai/api/v1",
+      "url": "https://router.cogfoundry.ai/api",
       "description": "CogFoundry Router"
     }
   ],
