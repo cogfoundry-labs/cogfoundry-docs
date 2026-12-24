@@ -1,10 +1,10 @@
 ---
 title: Configure credentials
-description: Choose a loomloom platform, authenticate, and verify the active Server safely.
+description: Choose a LoomCog platform, authenticate, and verify the active Server safely.
 icon: key-round
 ---
 
-loomloom `v0.2.1` provides two preset platforms. Choose the platform that owns your account and credential; do not infer the platform from your language, location, or download source.
+LoomCog `v0.2.1` provides two preset platforms. Choose the platform that owns your account and credential; do not infer the platform from your language, location, or download source.
 
 | Platform | Server | Authentication | Account links |
 | --- | --- | --- | --- |
@@ -14,7 +14,7 @@ loomloom `v0.2.1` provides two preset platforms. Choose the platform that owns y
 ## Check existing configuration first
 
 ```bash
-loomloom doctor --output json
+loomcog doctor --output json
 ```
 
 If `healthy` is `true`, continue with the existing profile. Do not replace a working credential unnecessarily.
@@ -22,9 +22,9 @@ If `healthy` is `true`, continue with the existing profile. Do not replace a wor
 ## Browser login
 
 ```bash
-loomloom login --server "https://loomloom.shengsuanyun.com/loom/v1"
-loomloom login --server "https://loomloom.cogfoundry.ai/loom/v1"
-loomloom doctor --output json
+loomcog login --server "https://loomloom.shengsuanyun.com/loom/v1"
+loomcog login --server "https://loomloom.cogfoundry.ai/loom/v1"
+loomcog doctor --output json
 ```
 
 Use only the command for the platform you selected, then complete authorization in the browser. In a headless environment, add `--no-browser` to print the authorization URL. If browser login is unavailable or you prefer an API Token, use the Token flow below.
@@ -34,13 +34,13 @@ Use only the command for the platform you selected, then complete authorization 
 Create a Token from the selected platform's console, then verify the exact Server and Token together:
 
 ```bash
-loomloom doctor \
+loomcog doctor \
   --server "<exact-server-url>" \
   --token "<api-token>" \
   --output json
 ```
 
-Continue only when `healthy` and `token_valid` are `true`. The result includes a generated `profile`, `token_env`, and `next_action`. If `next_action` is `persist_token`, store the Token under the exact environment variable named by `token_env`, then run `loomloom doctor --output json` again. Do not invent a profile or environment-variable name.
+Continue only when `healthy` and `token_valid` are `true`. The result includes a generated `profile`, `token_env`, and `next_action`. If `next_action` is `persist_token`, store the Token under the exact environment variable named by `token_env`, then run `loomcog doctor --output json` again. Do not invent a profile or environment-variable name.
 
 For example, the default profiles normally use platform-specific variables instead of sharing one global Token:
 
@@ -60,7 +60,7 @@ A custom compatible Server is allowed. Pass its exact HTTPS URL and correspondin
 An API key is issued for a particular service environment. Do not reuse it with a different host.
 
 <Warning>
-  Send any loomloom Token only to the exact Server that issued it, and only over HTTPS. Do not place a real Token in source control, documentation, screenshots, issue reports, or shared logs.
+  Send any LoomCog Token only to the exact Server that issued it, and only over HTTPS. Do not place a real Token in source control, documentation, screenshots, issue reports, or shared logs.
 </Warning>
 
-Use [Server profiles](/developer-reference/loomloom-cli/server-profiles) to list or switch verified environments. `loomloom logout` removes a saved browser credential only; it does not remove an API Token from your shell configuration.
+Use [Server profiles](/developer-reference/loomloom-cli/server-profiles) to list or switch verified environments. `loomcog logout` removes a saved browser credential only; it does not remove an API Token from your shell configuration.

@@ -1,6 +1,6 @@
 ---
 title: Exit Codes
-description: Handle loomloom CLI process status safely in scripts and agents.
+description: Handle LoomCog CLI process status safely in scripts and agents.
 icon: binary
 ---
 
@@ -12,7 +12,7 @@ icon: binary
 The CLI does not assign stable numeric codes to individual error categories. Read stderr and, when available, structured stdout.
 
 ```bash
-if result=$(loomloom run validate <template-id> --file rows.jsonl --output json); then
+if result=$(loomcog run validate <template-id> --file rows.jsonl --output json); then
   printf '%s\n' "$result"
 else
   printf 'Validation failed\n' >&2

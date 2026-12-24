@@ -4,15 +4,15 @@ description: Understand official templates, private templates, versions, and Mar
 icon: panels-top-left
 ---
 
-A loomloom template is reusable AI work IR: it defines structured inputs, execution steps, dependencies, model use, and expected outputs. Combine a template with workbook or programmatic row input to create a run.
+A LoomCog template is reusable AI work IR: it defines structured inputs, execution steps, dependencies, model use, and expected outputs. Combine a template with workbook or programmatic row input to create a run.
 
 ## Template types
 
 | Type | Maintained by | How you use it | Version behavior |
 | --- | --- | --- | --- |
-| Official template | CogFoundry | `loomloom template ...` | Use the version available in your environment |
-| Private template | You or your organization | `loomloom template-spec ...` | Each change creates a new immutable version |
-| SkillBot | A Market creator | `loomloom market ...` | Runs the current sellable Listing Version |
+| Official template | CogFoundry | `loomcog template ...` | Use the version available in your environment |
+| Private template | You or your organization | `loomcog template-spec ...` | Each change creates a new immutable version |
+| SkillBot | A Market creator | `loomcog market ...` | Runs the current sellable Listing Version |
 
 Their relationship is:
 
@@ -38,20 +38,20 @@ There is no separate public-template resource. A CogFoundry-maintained workflow 
 
 ```bash
 # Official templates
-loomloom template list
-loomloom template schema <template-id> --output json
+loomcog template list
+loomcog template schema <template-id> --output json
 
 # Your private templates
-loomloom template-spec list
-loomloom template-spec get <template-id>
+loomcog template-spec list
+loomcog template-spec get <template-id>
 
 # Market SkillBots
-loomloom market list
-loomloom market show <listing-id> --output json
+loomcog market list
+loomcog market show <listing-id> --output json
 ```
 
 Use the schema returned by the current environment. Do not infer field keys, allowed values, hidden step IDs, or template availability from a name alone.
 
 <Note>
-  `loomloom asset list` combines your private templates and available Market SkillBots. It does not include official templates and does not define another template type.
+  `loomcog asset list` combines your private templates and available Market SkillBots. It does not include official templates and does not define another template type.
 </Note>

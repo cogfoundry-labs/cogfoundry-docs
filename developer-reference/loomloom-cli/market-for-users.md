@@ -1,6 +1,6 @@
 ---
 title: Market for Users
-description: Discover, quote, and run loomloom Market SkillBots as a buyer.
+description: Discover, quote, and run LoomCog Market SkillBots as a buyer.
 icon: store
 ---
 
@@ -9,8 +9,8 @@ A SkillBot is the public, paid form of an approved private-template version. Buy
 ## Discover the public input contract
 
 ```bash
-loomloom market list --keyword "copywriting"
-loomloom market show <listing-id> --output json
+loomcog market list --keyword "copywriting"
+loomcog market show <listing-id> --output json
 ```
 
 Build input only from the Listing's public schema:
@@ -23,13 +23,13 @@ Build input only from the Listing's public schema:
 ## Workbook flow
 
 ```bash
-loomloom market workbook download <listing-id> \
+loomcog market workbook download <listing-id> \
   --output-file ./input.xlsx
 # Fill and review the workbook.
-loomloom market workbook validate <listing-id> --file ./input.xlsx
-loomloom market workbook quote <listing-id> --file ./input.xlsx
+loomcog market workbook validate <listing-id> --file ./input.xlsx
+loomcog market workbook quote <listing-id> --file ./input.xlsx
 # Show the buyer-facing quote and obtain explicit confirmation.
-loomloom market workbook run <listing-id> \
+loomcog market workbook run <listing-id> \
   --file ./input.xlsx \
   --confirm \
   --client-request-id <new-id>
@@ -48,9 +48,9 @@ For programmatic input, prepare public `inputRows`:
 ```
 
 ```bash
-loomloom market quote <listing-id> --input-file ./request.json
+loomcog market quote <listing-id> --input-file ./request.json
 # Show the buyer-facing quote and obtain explicit confirmation.
-loomloom market run <listing-id> \
+loomcog market run <listing-id> \
   --input-file ./request.json \
   --confirm \
   --client-request-id <new-id>
@@ -64,7 +64,7 @@ loomloom market run <listing-id> \
 
 Preserve both identifiers returned by a successful Market run:
 
-- `runTransactionId` for `loomloom usage get <run-transaction-id>`
+- `runTransactionId` for `loomcog usage get <run-transaction-id>`
 - `runId` for `run watch`, `run get`, and result commands
 
 See [Usage and earnings](/developer-reference/loomloom-cli/usage-and-earnings) for transaction states and [Money units](/developer-reference/loomloom-cli/money-units) for currency handling.

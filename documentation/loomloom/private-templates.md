@@ -22,31 +22,31 @@ describe the outcome → review the TemplatePlan → generate TemplateSpec
 Start with the documentation bundled with your installed CLI:
 
 ```bash
-loomloom template-spec docs spec --lang en
-loomloom template-spec docs authoring --lang en
-loomloom template-spec docs examples --lang en
-loomloom template-spec docs spec --lang zh-CN
-loomloom template-spec models <text-generate|image-generate|video-generate>
+loomcog template-spec docs spec --lang en
+loomcog template-spec docs authoring --lang en
+loomcog template-spec docs examples --lang en
+loomcog template-spec docs spec --lang zh-CN
+loomcog template-spec models <text-generate|image-generate|video-generate>
 ```
 
-The command syntax is `loomloom template-spec docs [topic] --lang en|zh-CN`. In addition to the main `spec`, `authoring`, and `examples` entries, focused topics cover metadata, inputs, steps, bindings, and execution units. Omit the topic to print the index; use `all` to print every bundled topic. English is the default language. The installed modular Agent Skill contains the current conversational authoring protocol, while the `conversation` topic remains available as a compatibility entry.
+The command syntax is `loomcog template-spec docs [topic] --lang en|zh-CN`. In addition to the main `spec`, `authoring`, and `examples` entries, focused topics cover metadata, inputs, steps, bindings, and execution units. Omit the topic to print the index; use `all` to print every bundled topic. English is the default language. The installed modular Agent Skill contains the current conversational authoring protocol, while the `conversation` topic remains available as a compatibility entry.
 
 Validate the definition locally before creating anything remotely:
 
 ```bash
-loomloom template-spec check ./template.spec.json
+loomcog template-spec check ./template.spec.json
 ```
 
 Creation changes remote state. Review the template name, purpose, and local check result, then explicitly confirm before creating it.
 
 ```bash
-loomloom template-spec create ./template.spec.json --version-note "initial version"
+loomcog template-spec create ./template.spec.json --version-note "initial version"
 ```
 
 When the workflow changes, append a version instead of changing historical versions in place:
 
 ```bash
-loomloom template-spec create-version <template-id> ./template.spec.json
+loomcog template-spec create-version <template-id> ./template.spec.json
 ```
 
 ## Topology rule for new authoring
@@ -63,12 +63,12 @@ Historical versions that already contain `expanded` remain readable, precheckabl
 ## Run a fixed version from a workbook
 
 ```bash
-loomloom template-spec download-workbook <template-id> <version-id> \
+loomcog template-spec download-workbook <template-id> <version-id> \
   --output-file ./input.xlsx
-loomloom template-spec validate-workbook <template-id> <version-id> ./input.xlsx
-loomloom template-spec precheck-workbook <template-id> <version-id> ./input.xlsx
+loomcog template-spec validate-workbook <template-id> <version-id> ./input.xlsx
+loomcog template-spec precheck-workbook <template-id> <version-id> ./input.xlsx
 # Review the estimate and explicitly confirm before continuing.
-loomloom template-spec submit-workbook <template-id> <version-id> ./input.xlsx \
+loomcog template-spec submit-workbook <template-id> <version-id> ./input.xlsx \
   --client-request-id <stable-id>
 ```
 
@@ -79,11 +79,11 @@ TemplateSpec JSON is the source of truth; a downloaded workbook is derived from 
 For an explicit JSONL integration, upload row data separately, precheck the fixed version, and run only after confirmation:
 
 ```bash
-loomloom orchestration-input upload ./rows.jsonl
-loomloom template-spec precheck <template-id> \
+loomcog orchestration-input upload ./rows.jsonl
+loomcog template-spec precheck <template-id> \
   --version-id <version-id> \
   --input-file-id <input-file-id>
-loomloom template-spec run <template-id> \
+loomcog template-spec run <template-id> \
   --version-id <version-id> \
   --input-file-id <input-file-id> \
   --client-request-id <stable-id>

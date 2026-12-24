@@ -1,10 +1,10 @@
 ---
 title: Security notes
-description: Protect credentials, workflow inputs, results, and paid execution in loomloom.
+description: Protect credentials, workflow inputs, results, and paid execution in LoomCog.
 icon: shield-check
 ---
 
-loomloom sends workflow input to the configured service for hosted execution. Apply the following controls before using sensitive or production data.
+LoomCog sends workflow input to the configured service for hosted execution. Apply the following controls before using sensitive or production data.
 
 ## Protect the token boundary
 

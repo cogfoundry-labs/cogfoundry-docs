@@ -1,6 +1,6 @@
 ---
 title: Market for Creators
-description: Publish and manage private-template versions as loomloom SkillBots.
+description: Publish and manage private-template versions as LoomCog SkillBots.
 icon: badge-dollar-sign
 ---
 
@@ -13,7 +13,7 @@ The selected private-template version must have at least one successful run befo
 Describe the intended Listing, version, display name, and price, then obtain explicit confirmation before running:
 
 ```bash
-loomloom listing publish <template-id> \
+loomcog listing publish <template-id> \
   --template-version-id <version-id> \
   --display-name "My SkillBot" \
   --description "What this SkillBot does" \
@@ -34,13 +34,13 @@ The active Listing Version remains unchanged until the review is approved.
 ## Inspect and manage Listings
 
 ```bash
-loomloom listing list
-loomloom listing show <listing-id>
-loomloom listing versions <listing-id>
-loomloom listing update <listing-id> --description "Updated description"
-loomloom listing unlist <listing-id>
-loomloom listing relist <listing-id>
-loomloom listing withdraw <listing-id> --reason "Reason"
+loomcog listing list
+loomcog listing show <listing-id>
+loomcog listing versions <listing-id>
+loomcog listing update <listing-id> --description "Updated description"
+loomcog listing unlist <listing-id>
+loomcog listing relist <listing-id>
+loomcog listing withdraw <listing-id> --reason "Reason"
 ```
 
 `listing update` submits public profile changes for review; it does not change pricing or the execution version. `unlist` stops new calls, while `relist` resumes them when allowed.
@@ -48,9 +48,9 @@ loomloom listing withdraw <listing-id> --reason "Reason"
 Track review requests directly:
 
 ```bash
-loomloom creator review list
-loomloom creator review get <review-request-id>
-loomloom creator review withdraw <review-request-id> --reason "Reason"
+loomcog creator review list
+loomcog creator review get <review-request-id>
+loomcog creator review withdraw <review-request-id> --reason "Reason"
 ```
 
 <Warning>

@@ -1,6 +1,6 @@
 ---
 title: Private Templates and TemplateSpec
-description: Author, version, validate, and execute private loomloom workflows.
+description: Author, version, validate, and execute private LoomCog workflows.
 icon: workflow
 ---
 
@@ -11,28 +11,28 @@ A private template is a user-owned workflow authored with TemplateSpec. Each ver
 The installed CLI carries the matching English and Chinese TemplateSpec documentation:
 
 ```bash
-loomloom template-spec docs --lang en
-loomloom template-spec docs spec --lang en
-loomloom template-spec docs authoring --lang en
-loomloom template-spec docs examples --lang en
-loomloom template-spec docs spec --lang zh-CN
+loomcog template-spec docs --lang en
+loomcog template-spec docs spec --lang en
+loomcog template-spec docs authoring --lang en
+loomcog template-spec docs examples --lang en
+loomcog template-spec docs spec --lang zh-CN
 ```
 
-The syntax is `loomloom template-spec docs [topic] --lang en|zh-CN`. Topics include `spec`, `authoring`, `examples`, `conversation`, `metadata`, `inputs`, `steps`, `bindings`, and `execution-units`; use `all` for the complete set or omit the topic to print the index. English is the default language. The index reports spec and language revisions. Prefer these bundled documents over copied examples from another release.
+The syntax is `loomcog template-spec docs [topic] --lang en|zh-CN`. Topics include `spec`, `authoring`, `examples`, `conversation`, `metadata`, `inputs`, `steps`, `bindings`, and `execution-units`; use `all` for the complete set or omit the topic to print the index. English is the default language. The index reports spec and language revisions. Prefer these bundled documents over copied examples from another release.
 
 ## Check, create, and version
 
 ```bash
-loomloom template-spec models text-generate
-loomloom template-spec check ./template.json
+loomcog template-spec models text-generate
+loomcog template-spec check ./template.json
 # Describe the remote creation and obtain explicit confirmation.
-loomloom template-spec create ./template.json --version-note "Initial version"
+loomcog template-spec create ./template.json --version-note "Initial version"
 ```
 
 Append an immutable version instead of editing history:
 
 ```bash
-loomloom template-spec create-version <template-id> ./template.json \
+loomcog template-spec create-version <template-id> ./template.json \
   --version-note "Updated workflow"
 ```
 
@@ -52,12 +52,12 @@ Historical versions that already use expanded execution remain compatible for ex
 ## Execute with a workbook
 
 ```bash
-loomloom template-spec download-workbook <template-id> <version-id> \
+loomcog template-spec download-workbook <template-id> <version-id> \
   --output-file ./input.xlsx
-loomloom template-spec validate-workbook <template-id> <version-id> ./input.xlsx
-loomloom template-spec precheck-workbook <template-id> <version-id> ./input.xlsx
+loomcog template-spec validate-workbook <template-id> <version-id> ./input.xlsx
+loomcog template-spec precheck-workbook <template-id> <version-id> ./input.xlsx
 # Show the estimate and obtain explicit confirmation.
-loomloom template-spec submit-workbook <template-id> <version-id> ./input.xlsx \
+loomcog template-spec submit-workbook <template-id> <version-id> ./input.xlsx \
   --client-request-id <new-id>
 ```
 
@@ -66,12 +66,12 @@ Download a new workbook when the template version changes. Compatibility with a 
 ## Execute with JSONL
 
 ```bash
-loomloom orchestration-input upload ./rows.jsonl --output json
-loomloom template-spec precheck <template-id> \
+loomcog orchestration-input upload ./rows.jsonl --output json
+loomcog template-spec precheck <template-id> \
   --version-id <version-id> \
   --input-file-id <input-file-id>
 # Show the estimate and obtain explicit confirmation.
-loomloom template-spec run <template-id> \
+loomcog template-spec run <template-id> \
   --version-id <version-id> \
   --input-file-id <input-file-id> \
   --client-request-id <new-id>

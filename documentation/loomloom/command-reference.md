@@ -1,16 +1,16 @@
 ---
 title: Command reference
-description: Find the loomloom CLI command group for each user workflow.
+description: Find the LoomCog CLI command group for each user workflow.
 icon: terminal
 ---
 
 <Note>
-  Use `loomloom <command> --help` as the syntax source of truth for your installed version.
+  Use `loomcog <command> --help` as the syntax source of truth for your installed version.
 </Note>
 
 | Goal | Command group | Developer reference |
 | --- | --- | --- |
-| Check configuration | `loomloom doctor` | [Doctor](/developer-reference/loomloom-cli/doctor) |
+| Check configuration | `loomcog doctor` | [Doctor](/developer-reference/loomloom-cli/doctor) |
 | Log in or manage environments | `login`, `logout`, `server` | [Authentication](/developer-reference/loomloom-cli/authentication) and [Server profiles](/developer-reference/loomloom-cli/server-profiles) |
 | Upload reference material or JSONL rows | `input-asset`, `orchestration-input` | [Input assets](/developer-reference/loomloom-cli/input-assets) |
 | Discover and run official templates | `template`, `run` | [Official templates](/developer-reference/loomloom-cli/official-templates) |
@@ -27,7 +27,7 @@ icon: terminal
 Global flags apply across command groups. Inspect the installed CLI for the complete current set:
 
 ```bash
-loomloom --help
+loomcog --help
 loomloom <command> --help
 ```
 
@@ -38,10 +38,10 @@ Use `--output json` when another command or program consumes the response, and p
 The CLI separates the official-template JSON/JSONL flow so the estimate can be reviewed before execution:
 
 ```bash
-loomloom run validate <template-id> -f <rows.json-or-jsonl>
-loomloom run precheck <template-id> -f <rows.json-or-jsonl>
+loomcog run validate <template-id> -f <rows.json-or-jsonl>
+loomcog run precheck <template-id> -f <rows.json-or-jsonl>
 # Explicitly confirm the current estimate before continuing.
-loomloom run execute <template-id> -f <rows.json-or-jsonl> \
+loomcog run execute <template-id> -f <rows.json-or-jsonl> \
   --client-request-id <stable-id>
 ```
 
@@ -58,8 +58,8 @@ loomloom run execute <template-id> -f <rows.json-or-jsonl> \
 Choose a bundled topic and language explicitly when needed:
 
 ```bash
-loomloom template-spec docs [topic] --lang en
-loomloom template-spec docs [topic] --lang zh-CN
+loomcog template-spec docs [topic] --lang en
+loomcog template-spec docs [topic] --lang zh-CN
 ```
 
 Topics include `spec`, `authoring`, `examples`, `conversation`, `metadata`, `inputs`, `steps`, `bindings`, and `execution-units`; use `all` for the complete set or omit the topic to print the index. The default language is English.
@@ -70,4 +70,4 @@ For Excel input, continue to use `template validate-file → template precheck-f
 
 Discovery, downloads, uploads, validation, precheck, and quote are preparation steps. Commands that create a hosted run or change remote resources require explicit confirmation after the user has seen the current action and, for a run, its fee estimate.
 
-See the complete [loomloom CLI developer reference](/developer-reference/loomloom-cli/overview).
+See the complete [LoomCog CLI developer reference](/developer-reference/loomloom-cli/overview).

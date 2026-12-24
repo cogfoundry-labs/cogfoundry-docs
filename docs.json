@@ -61,7 +61,7 @@
         ]
       },
       {
-        "tab": "LoomLoom",
+        "tab": "LoomCog",
         "icon": "workflow",
         "groups": [
           {
@@ -75,7 +75,7 @@
             ]
           },
           {
-            "group": "loomloom",
+            "group": "LoomCog",
             "pages": [
               "documentation/loomloom/overview",
               "documentation/loomloom/why-ai-loops"
@@ -98,7 +98,7 @@
             ]
           },
           {
-            "group": "Operate loomloom",
+            "group": "Operate LoomCog",
             "pages": [
               "documentation/loomloom/supported-agents",
               "documentation/loomloom/supported-models",
@@ -132,7 +132,7 @@
         "icon": "code",
         "groups": [
           {
-            "group": "loomloom CLI",
+            "group": "LoomCog CLI",
             "pages": [
               "developer-reference/loomloom-cli/overview",
               "developer-reference/loomloom-cli/command-help",
@@ -163,7 +163,7 @@
             ]
           },
           {
-            "group": "loomloom API",
+            "group": "LoomCog API",
             "pages": [
               "developer-reference/loomloom-api/overview",
               "developer-reference/loomloom-api/authentication",
@@ -171,7 +171,7 @@
             ]
           },
           {
-            "group": "loomloom API endpoints",
+            "group": "LoomCog API endpoints",
             "openapi": {
               "source": "developer-reference/loomloom-api/openapi.json",
               "directory": "developer-reference/loomloom-api/endpoints"
@@ -251,7 +251,7 @@
         "header": "Source",
         "items": [
           {
-            "label": "loomloom",
+            "label": "LoomCog",
             "href": "https://github.com/cogfoundry-labs/loomloom"
           },
           {

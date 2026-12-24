@@ -1,6 +1,6 @@
 ---
 title: Runs
-description: Create, list, monitor, and inspect loomloom workflow runs.
+description: Create, list, monitor, and inspect LoomCog workflow runs.
 icon: activity
 ---
 
@@ -11,10 +11,10 @@ A `runId` identifies one hosted workflow execution. Preserve it exactly from an 
 The CLI separates preparation from execution:
 
 ```bash
-loomloom run validate <template-id> --file ./rows.jsonl
-loomloom run precheck <template-id> --file ./rows.jsonl
+loomcog run validate <template-id> --file ./rows.jsonl
+loomcog run precheck <template-id> --file ./rows.jsonl
 # Show the estimate and wait for explicit confirmation.
-loomloom run execute <template-id> --file ./rows.jsonl \
+loomcog run execute <template-id> --file ./rows.jsonl \
   --client-request-id <new-id> \
   --callback-url <https-url>
 ```
@@ -26,9 +26,9 @@ Use `--client-request-id` for retry safety. `--idempotency-key` is retained only
 ## List and inspect
 
 ```bash
-loomloom run list
-loomloom run list --status running --page-size 20 --output json
-loomloom run get <run-id> --output json
+loomcog run list
+loomcog run list --status running --page-size 20 --output json
+loomcog run get <run-id> --output json
 ```
 
 `run list` supports `--status`, `--page-size`, `--page-token`, and ordering by `createdAt` or `updatedAt` in ascending or descending order.
@@ -36,8 +36,8 @@ loomloom run get <run-id> --output json
 ## Watch progress
 
 ```bash
-loomloom run watch <run-id>
-loomloom run watch <run-id> --interval 10s --max-wait 30m
+loomcog run watch <run-id>
+loomcog run watch <run-id> --interval 10s --max-wait 30m
 ```
 
 Without `--max-wait`, watch continues until a terminal status. Recognized terminal statuses are `completed`, `failed`, `partially_failed`, and `cancelled`/`canceled`.
@@ -45,8 +45,8 @@ Without `--max-wait`, watch continues until a terminal status. Recognized termin
 ## Read results
 
 ```bash
-loomloom run result-rows <run-id> --page-size 50
-loomloom run result-workbook <run-id> --output-file ./result.xlsx
+loomcog run result-rows <run-id> --page-size 50
+loomcog run result-workbook <run-id> --output-file ./result.xlsx
 ```
 
 `result-rows` joins persisted input snapshots with row results and supports page tokens. `result-workbook` downloads the server-generated workbook containing original inputs and results.
