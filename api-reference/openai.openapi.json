@@ -20,7 +20,7 @@
     "/chat/completions": {
       "post": {
         "summary": "OpenAI-Compatible Chat API",
-        "description": "       This API supports chat completions and multi-turn conversations with AI models. CogFoundry offers automatic routing and provider routing for model requests.\n       Tool calling allows the model to select one or more external functions based on context. The model does not execute functions directly; it returns tool call requests and JSON arguments. After application code executes the functions, send the results back to the model as `role: tool` messages. The actual request endpoint remains `POST /v1/chat/completions`;\n       CogFoundry also provides web search. Add \"online_search\": true to the request body to enable it.",
+        "description": "       This API supports chat completions and multi-turn conversations with AI models. CogFoundry offers automatic routing and provider routing for model requests.\n       Tool calling allows the model to select one or more external functions based on context. The model does not execute functions directly; it returns tool call requests and JSON arguments. After application code executes the functions, send the results back to the model as `role: tool` messages. The actual request endpoint remains `POST /chat/completions`;\n       CogFoundry also provides web search. Add \"online_search\": true to the request body to enable it.",
         "tags": [
           "Tool Calling"
         ],
@@ -39,7 +39,7 @@
                   "model": {
                     "type": "string",
                     "description": "Model ID in provider/model-name format.",
-                    "example": "deepseek/deepseek-v4-flash"
+                    "example": "openai/gpt-5.6-terra"
                   },
                   "messages": {
                     "type": "array",
@@ -236,7 +236,7 @@
                 "basic": {
                   "summary": "Minimal Conversation",
                   "value": {
-                    "model": "deepseek/deepseek-v4-flash",
+                    "model": "openai/gpt-5.6-terra",
                     "messages": [
                       {
                         "role": "user",
@@ -248,7 +248,7 @@
                 "stream": {
                   "summary": "Streaming",
                   "value": {
-                    "model": "deepseek/deepseek-v4-flash",
+                    "model": "openai/gpt-5.6-terra",
                     "messages": [
                       {
                         "role": "user",
@@ -261,7 +261,7 @@
                 "auto_tool": {
                   "summary": "Automatic Tool Selection",
                   "value": {
-                    "model": "openai/gpt-5.2",
+                    "model": "openai/gpt-5.6-terra",
                     "messages": [
                       {
                         "role": "user",
@@ -304,7 +304,7 @@
                 "force_tool": {
                   "summary": "Specified Function Call",
                   "value": {
-                    "model": "openai/gpt-5.2",
+                    "model": "openai/gpt-5.6-terra",
                     "messages": [
                       {
                         "role": "user",
@@ -342,7 +342,7 @@
                 "tool_result": {
                   "summary": "Return Tool Results",
                   "value": {
-                    "model": "openai/gpt-5.2",
+                    "model": "openai/gpt-5.6-terra",
                     "messages": [
                       {
                         "role": "user",
@@ -404,23 +404,49 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Invalid request; for example, the requested model is unavailable.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "invalid_request",
+                    "message": "model \"deepseek/deepseek-v4\" is not available",
+                    "type": "bad_request"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed; for example, the API key is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 40111,
+                  "data": {},
+                  "msg": "invalid API key"
+                }
+              }
+            }
           }
         },
         "x-codeSamples": [
           {
             "lang": "python",
             "label": "Python · OpenAI SDK",
-            "source": "# pip install openai\nimport os\nfrom openai import OpenAI\n\nclient = OpenAI(\n    base_url=\"https://router.cogfoundry.ai/api/v1\",\n    api_key=os.environ[\"SSY_API_KEY\"],\n)\n\nresp = client.chat.completions.create(\n    model=\"deepseek/deepseek-v4-flash\",\n    messages=[{\"role\": \"user\", \"content\": \"Hello, please introduce yourself in one sentence.\"}],\n)\nprint(resp.choices[0].message.content)"
+            "source": "# pip install openai\nimport os\nfrom openai import OpenAI\n\nclient = OpenAI(\n    base_url=\"https://router.cogfoundry.ai/api/v1\",\n    api_key=os.environ[\"SSY_API_KEY\"],\n)\n\nresp = client.chat.completions.create(\n    model=\"openai/gpt-5.6-terra\",\n    messages=[{\"role\": \"user\", \"content\": \"Hello, please introduce yourself in one sentence.\"}],\n)\nprint(resp.choices[0].message.content)"
           },
           {
             "lang": "javascript",
             "label": "Node.js · OpenAI SDK",
-            "source": "// npm i openai, save as chat.mjs and run node chat.mjs\nimport OpenAI from \"openai\";\n\nconst client = new OpenAI({\n  baseURL: \"https://router.cogfoundry.ai/api/v1\",\n  apiKey: process.env.SSY_API_KEY,\n});\n\nconst resp = await client.chat.completions.create({\n  model: \"deepseek/deepseek-v4-flash\",\n  messages: [{ role: \"user\", content: \"Hello, please introduce yourself in one sentence.\" }],\n});\nconsole.log(resp.choices[0].message.content);"
+            "source": "// npm i openai, save as chat.mjs and run node chat.mjs\nimport OpenAI from \"openai\";\n\nconst client = new OpenAI({\n  baseURL: \"https://router.cogfoundry.ai/api/v1\",\n  apiKey: process.env.SSY_API_KEY,\n});\n\nconst resp = await client.chat.completions.create({\n  model: \"openai/gpt-5.6-terra\",\n  messages: [{ role: \"user\", content: \"Hello, please introduce yourself in one sentence.\" }],\n});\nconsole.log(resp.choices[0].message.content);"
           },
           {
             "lang": "python",
             "label": "Streaming · Python",
-            "source": "# pip install openai\nimport os\nfrom openai import OpenAI\n\nclient = OpenAI(base_url=\"https://router.cogfoundry.ai/api/v1\", api_key=os.environ[\"SSY_API_KEY\"])\n\nstream = client.chat.completions.create(\n    model=\"deepseek/deepseek-v4-flash\",\n    messages=[{\"role\": \"user\", \"content\": \"Write a short four-line poem about autumn.\"}],\n    stream=True,\n)\nfor chunk in stream:\n    if chunk.choices and chunk.choices[0].delta.content:\n        print(chunk.choices[0].delta.content, end=\"\", flush=True)\nprint()"
+            "source": "# pip install openai\nimport os\nfrom openai import OpenAI\n\nclient = OpenAI(base_url=\"https://router.cogfoundry.ai/api/v1\", api_key=os.environ[\"SSY_API_KEY\"])\n\nstream = client.chat.completions.create(\n    model=\"openai/gpt-5.6-terra\",\n    messages=[{\"role\": \"user\", \"content\": \"Write a short four-line poem about autumn.\"}],\n    stream=True,\n)\nfor chunk in stream:\n    if chunk.choices and chunk.choices[0].delta.content:\n        print(chunk.choices[0].delta.content, end=\"\", flush=True)\nprint()"
           }
         ]
       }
@@ -445,11 +471,11 @@
                 "properties": {
                   "model": {
                     "type": "string",
-                    "example": "deepseek/deepseek-v4-flash"
+                    "example": "openai/gpt-5.6-terra"
                   },
                   "messages": {
                     "type": "array",
-                    "description": "Message array. The current /v1/completions compatibility endpoint uses a messages request body.",
+                    "description": "Message array. The current /completions compatibility endpoint uses a messages request body.",
                     "items": {
                       "$ref": "#/components/schemas/ChatMessage"
                     }
@@ -469,7 +495,7 @@
                 }
               },
               "example": {
-                "model": "deepseek/deepseek-v4-flash",
+                "model": "openai/gpt-5.6-terra",
                 "messages": [
                   {
                     "role": "user",
@@ -510,9 +536,9 @@
                   "object": "list",
                   "data": [
                     {
-                      "id": "deepseek/deepseek-v4-flash",
+                      "id": "openai/gpt-5.6-terra",
                       "object": "model",
-                      "owned_by": "deepseek"
+                      "owned_by": "openai"
                     },
                     {
                       "id": "anthropic/claude-sonnet-4.6",
@@ -533,7 +559,7 @@
     "/responses": {
       "post": {
         "summary": "Responses",
-        "description": "A unified response API suitable for general-purpose agents, Codex / Research models, tool calls, web search, and tasks requiring state across turns.\n\nConsistent with the official OpenAI Responses API: use `input` for user input and `tools` to declare available tools; the response includes an `output` array and text output.\n\nModels that only support `/v1/responses` also appear in the live model list.",
+        "description": "A unified response API suitable for general-purpose agents, Codex / Research models, tool calls, web search, and tasks requiring state across turns.\n\nConsistent with the official OpenAI Responses API: use `input` for user input and `tools` to declare available tools; the response includes an `output` array and text output.\n\nModels that only support `/responses` also appear in the live model list.",
         "tags": [
           "Responses"
         ],
@@ -550,8 +576,8 @@
                 "properties": {
                   "model": {
                     "type": "string",
-                    "description": "Model ID for a model that supports /v1/responses.",
-                    "example": "openai/gpt-5.2"
+                    "description": "Model ID for a model that supports /responses.",
+                    "example": "openai/gpt-5.6-terra"
                   },
                   "input": {
                     "description": "User input. A string or an array of inputs containing roles and content.",
@@ -651,14 +677,14 @@
                 "basic": {
                   "summary": "Minimal Request",
                   "value": {
-                    "model": "openai/gpt-5.2",
+                    "model": "openai/gpt-5.6-terra",
                     "input": "Hello, please introduce yourself in one sentence."
                   }
                 },
                 "agent": {
                   "summary": "General Agent / Codex Task",
                   "value": {
-                    "model": "openai/gpt-5.2",
+                    "model": "openai/gpt-5.6-terra",
                     "input": "Please read this repository's README and provide a checklist for migrating to the Responses API.",
                     "max_output_tokens": 64,
                     "stream": false
@@ -667,7 +693,7 @@
                 "function_calling": {
                   "summary": "Function Call",
                   "value": {
-                    "model": "openai/gpt-5.2",
+                    "model": "openai/gpt-5.6-terra",
                     "input": "Check today's weather in Shanghai, then give advice on going out.",
                     "max_output_tokens": 64,
                     "tools": [
@@ -705,7 +731,7 @@
                 "example": {
                   "id": "resp_xxx",
                   "object": "response",
-                  "model": "openai/gpt-5.2",
+                  "model": "openai/gpt-5.6-terra",
                   "output_text": "Sure, here is the migration checklist...",
                   "output": [
                     {
@@ -735,7 +761,7 @@
             "description": "Authentication failed"
           },
           "404": {
-            "description": "Model not found or does not support /v1/responses"
+            "description": "Model not found or does not support /responses"
           },
           "429": {
             "description": "Rate limit"
@@ -745,7 +771,7 @@
           {
             "lang": "python",
             "label": "Python · OpenAI SDK",
-            "source": "# pip install openai\nimport os\nfrom openai import OpenAI\n\nclient = OpenAI(base_url=\"https://router.cogfoundry.ai/api/v1\", api_key=os.environ[\"SSY_API_KEY\"])\n\nresp = client.responses.create(\n    model=\"openai/gpt-5.2\",\n    input=\"Hello, please introduce yourself in one sentence.\",\n)\nprint(resp.output_text)"
+            "source": "# pip install openai\nimport os\nfrom openai import OpenAI\n\nclient = OpenAI(base_url=\"https://router.cogfoundry.ai/api/v1\", api_key=os.environ[\"SSY_API_KEY\"])\n\nresp = client.responses.create(\n    model=\"openai/gpt-5.6-terra\",\n    input=\"Hello, please introduce yourself in one sentence.\",\n)\nprint(resp.output_text)"
           }
         ]
       }
@@ -891,7 +917,7 @@
           "model": {
             "type": "string",
             "description": "Model ID in provider/model-name format.",
-            "example": "deepseek/deepseek-v4-flash"
+            "example": "openai/gpt-5.6-terra"
           },
           "messages": {
             "type": "array",
@@ -1073,7 +1099,7 @@
           },
           "model": {
             "type": "string",
-            "example": "deepseek/deepseek-v4-flash"
+            "example": "openai/gpt-5.6-terra"
           },
           "choices": {
             "type": "array",
@@ -1130,11 +1156,11 @@
         "properties": {
           "model": {
             "type": "string",
-            "example": "deepseek/deepseek-v4-flash"
+            "example": "openai/gpt-5.6-terra"
           },
           "messages": {
             "type": "array",
-            "description": "Message array. The current /v1/completions compatibility endpoint uses a messages request body.",
+            "description": "Message array. The current /completions compatibility endpoint uses a messages request body.",
             "items": {
               "$ref": "#/components/schemas/ChatMessage"
             }
@@ -1334,8 +1360,8 @@
         "properties": {
           "model": {
             "type": "string",
-            "description": "Model ID for a model that supports /v1/responses.",
-            "example": "openai/gpt-5.2"
+            "description": "Model ID for a model that supports /responses.",
+            "example": "openai/gpt-5.6-terra"
           },
           "input": {
             "description": "User input. A string or an array of inputs containing roles and content.",
