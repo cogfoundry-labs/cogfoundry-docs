@@ -1,7 +1,7 @@
 ---
-title: Models and Executable Assets
-description: Query the model catalog and the current user's executable loomloom assets.
-icon: boxes
+title: "Models and Executable Assets"
+description: "Query the model catalog and the current user's executable LoomCog assets."
+icon: "boxes"
 ---
 
 ## List models
@@ -9,15 +9,15 @@ icon: boxes
 Specify the execution-unit step type:
 
 ```bash
-loomloom model list --step-type text-generate
-loomloom model list --step-type image-generate
-loomloom model list --step-type video-generate
+loomcog model list --step-type text-generate
+loomcog model list --step-type image-generate
+loomcog model list --step-type video-generate
 ```
 
 Optional filters:
 
 ```bash
-loomloom model list \
+loomcog model list \
   --step-type text-generate \
   --provider google \
   --output json
@@ -28,7 +28,7 @@ By default, the command requests currently available models. Pass `--only-availa
 When authoring TemplateSpec, the equivalent command is:
 
 ```bash
-loomloom template-spec models <text-generate|image-generate|video-generate>
+loomcog template-spec models <text-generate|image-generate|video-generate>
 ```
 
 Use a returned `model_id` rather than guessing one. For a readable snapshot of the current catalog, see [Supported models](/documentation/loomloom/supported-models).
@@ -36,7 +36,7 @@ Use a returned `model_id` rather than guessing one. For a readable snapshot of t
 ## List executable assets
 
 ```bash
-loomloom asset list --page-size 50 --output json
+loomcog asset list --page-size 50 --output json
 ```
 
 `asset list` is an aggregated view of private templates available to the current user and executable Market SkillBots. It does not include official templates and does not create a new asset type.

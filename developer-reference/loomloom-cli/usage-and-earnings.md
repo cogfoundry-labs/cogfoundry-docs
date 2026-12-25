@@ -1,14 +1,14 @@
 ---
-title: Usage and Earnings
-description: Inspect Market buyer transactions and creator earnings in the loomloom CLI.
-icon: receipt-text
+title: "Usage and Earnings"
+description: "Inspect Market buyer transactions and creator earnings in the LoomCog CLI."
+icon: "receipt-text"
 ---
 
 ## Buyer usage
 
 ```bash
-loomloom usage list --page-size 50
-loomloom usage get <run-transaction-id> --output json
+loomcog usage list --page-size 50
+loomcog usage get <run-transaction-id> --output json
 ```
 
 Use the `runTransactionId` returned by `market run` or `market workbook run`. It is distinct from `runId`, which is used for run progress and results.
@@ -16,8 +16,8 @@ Use the `runTransactionId` returned by `market run` or `market workbook run`. It
 ## Creator earnings
 
 ```bash
-loomloom creator earnings --limit 100
-loomloom creator transactions --page-size 50
+loomcog creator earnings --limit 100
+loomcog creator transactions --page-size 50
 ```
 
 The earnings overview and transaction records may include call counts, gross call fees, platform fees, net creator receivables, and settlement state. Display only fields returned by the service; do not infer missing amounts.

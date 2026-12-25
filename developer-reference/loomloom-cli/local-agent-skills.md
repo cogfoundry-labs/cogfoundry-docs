@@ -1,16 +1,16 @@
 ---
-title: Local Agent Skills
-description: Use the modular loomloom Skill and install template-specific wrappers for supported agents.
-icon: bot
+title: "Local Agent Skills"
+description: "Use the modular LoomCog Skill and install template-specific wrappers for supported agents."
+icon: "bot"
 ---
 
-loomloom supports local Agent Skills for exactly three targets: `codex`, `claude`, and `openclaw`.
+LoomCog supports local Agent Skills for exactly three targets: `codex`, `claude`, and `openclaw`.
 
-## Modular loomloom Skill
+## Modular LoomCog Skill
 
-The current release packages one loomloom Skill per supported agent. Its entry file routes the agent to focused references for setup, execution, billing, Market, TemplateSpec, local Skill management, and CLI recovery. The package also includes generated English and Chinese TemplateSpec reference material and machine-readable validation rules.
+The current release packages one LoomCog Skill per supported agent. Its entry file routes the agent to focused references for setup, execution, billing, Market, TemplateSpec, local Skill management, and CLI recovery. The package also includes generated English and Chinese TemplateSpec reference material and machine-readable validation rules.
 
-This modular package is installed with loomloom. It guides agent behavior; it is not a local workflow runtime and does not itself execute an AI Workload.
+This modular package is installed with LoomCog. It guides agent behavior; it is not a local workflow runtime and does not itself execute an AI Workload.
 
 ## Install a template-specific wrapper
 
@@ -19,7 +19,7 @@ You can generate a local wrapper for either a Market SkillBot or one exact priva
 Always run a dry run first:
 
 ```bash
-loomloom skill install market <listing-id> \
+loomcog skill install market <listing-id> \
   --agent <codex|claude|openclaw> \
   --output-dir <skill-dir> \
   --dry-run \
@@ -27,7 +27,7 @@ loomloom skill install market <listing-id> \
 ```
 
 ```bash
-loomloom skill install template-spec <template-id> <version-id> \
+loomcog skill install template-spec <template-id> <version-id> \
   --agent <codex|claude|openclaw> \
   --output-dir <skill-dir> \
   --dry-run \
@@ -52,13 +52,13 @@ After reviewing the exact destination and files, obtain explicit confirmation an
 Run a dry run before deleting files:
 
 ```bash
-loomloom skill uninstall --dir <skill-dir> --dry-run --output json
+loomcog skill uninstall --dir <skill-dir> --dry-run --output json
 ```
 
 Review `willDelete`, then obtain explicit confirmation before running:
 
 ```bash
-loomloom skill uninstall --dir <skill-dir>
+loomcog skill uninstall --dir <skill-dir>
 ```
 
 Do not delete generated Skill directories through the CLI with `--force` unless the dry run reports unexpected files and the user explicitly confirms removal of the entire directory.

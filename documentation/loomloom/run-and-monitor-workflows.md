@@ -1,7 +1,7 @@
 ---
-title: Run and monitor workflows
-description: Track a loomloom run from submission through its terminal status.
-icon: activity
+title: "Run and monitor workflows"
+description: "Track a LoomCog run from submission through its terminal status."
+icon: "activity"
 ---
 
 Each submitted workflow returns a run ID. Preserve it exactly: the ID connects monitoring, row results, result workbooks, and artifacts to the same execution.
@@ -9,17 +9,17 @@ Each submitted workflow returns a run ID. Preserve it exactly: the ID connects m
 ## Monitor a run
 
 ```bash
-loomloom run watch <run-id>
+loomcog run watch <run-id>
 ```
 
 `watch` polls until the run reaches a terminal status. Use `get` for one snapshot or `list` to find recent runs:
 
 ```bash
-loomloom run get <run-id>
-loomloom run list
+loomcog run get <run-id>
+loomcog run list
 ```
 
-There is no documented URL pattern for a loomloom run detail page. Do not construct one from the run ID; use the CLI unless the service explicitly returns a URL.
+There is no documented URL pattern for a LoomCog run detail page. Do not construct one from the run ID; use the CLI unless the service explicitly returns a URL.
 
 ## Run statuses
 
@@ -35,10 +35,10 @@ There is no documented URL pattern for a loomloom run detail page. Do not constr
 ## Retrieve results
 
 ```bash
-loomloom run result-rows <run-id>
-loomloom run result-workbook <run-id> --output-file ./result.xlsx
-loomloom artifact list <run-id>
-loomloom artifact download <run-id> --output-dir ./artifacts
+loomcog run result-rows <run-id>
+loomcog run result-workbook <run-id> --output-file ./result.xlsx
+loomcog artifact list <run-id>
+loomcog artifact download <run-id> --output-dir ./artifacts
 ```
 
 See [Artifacts and results](/documentation/loomloom/artifacts-and-results) for the differences between these outputs.
@@ -48,10 +48,10 @@ See [Artifacts and results](/documentation/loomloom/artifacts-and-results) for t
 For programmatic official-template input, the CLI separates validation, cost estimation, and execution:
 
 ```bash
-loomloom run validate <template-id> -f ./rows.jsonl
-loomloom run precheck <template-id> -f ./rows.jsonl
+loomcog run validate <template-id> -f ./rows.jsonl
+loomcog run precheck <template-id> -f ./rows.jsonl
 # Review the estimate and explicitly confirm before continuing.
-loomloom run execute <template-id> -f ./rows.jsonl \
+loomcog run execute <template-id> -f ./rows.jsonl \
   --client-request-id <stable-id>
 ```
 

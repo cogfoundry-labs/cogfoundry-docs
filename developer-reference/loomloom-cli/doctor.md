@@ -1,13 +1,13 @@
 ---
-title: Doctor
-description: Diagnose loomloom configuration, connectivity, authentication, and release state.
-icon: stethoscope
+title: "Doctor"
+description: "Diagnose LoomCog configuration, connectivity, authentication, and release state."
+icon: "stethoscope"
 ---
 
 Run `doctor` after installation and when an authenticated request fails unexpectedly:
 
 ```bash
-loomloom doctor --output json
+loomcog doctor --output json
 ```
 
 When credentials are present, the command checks the configured platform, public Market reachability, an authenticated executable-assets endpoint, and release information. A successful explicit check also registers and activates the verified Server profile.
@@ -39,14 +39,14 @@ Useful JSON fields include:
 ## Verify and register a new Server
 
 ```bash
-loomloom doctor \
+loomcog doctor \
   --server "<exact-server-url>" \
   --token "<matching-api-token>" \
   --name <optional-profile-name> \
   --output json
 ```
 
-The Server is saved only after both public and authenticated probes succeed. If `next_action` is `persist_token`, write the Token under the returned `token_env`, then rerun `loomloom doctor --output json`. Do not persist a failed Server/Token pair.
+The Server is saved only after both public and authenticated probes succeed. If `next_action` is `persist_token`, write the Token under the returned `token_env`, then rerun `loomcog doctor --output json`. Do not persist a failed Server/Token pair.
 
 ## When not to run doctor
 
@@ -55,7 +55,7 @@ For a local flag, file, JSON, workbook, or TemplateSpec validation error, fix th
 Use `--verbose` only when needed:
 
 ```bash
-loomloom doctor --output json --verbose
+loomcog doctor --output json --verbose
 ```
 
 Verbose logs go to stderr. Review them before sharing and never add tokens or request payloads. See [Troubleshooting](/developer-reference/loomloom-cli/troubleshooting) for recovery paths.

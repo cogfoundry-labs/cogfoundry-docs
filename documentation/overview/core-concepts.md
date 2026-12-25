@@ -1,7 +1,7 @@
 ---
-title: Core Concepts
-description: The objects and terms used throughout CogFoundry and loomloom documentation.
-icon: boxes
+title: "Core Concepts"
+description: "The objects and terms used throughout CogFoundry and LoomCog documentation."
+icon: "boxes"
 ---
 
 ## Platform concepts
@@ -10,19 +10,19 @@ icon: boxes
 
 The smallest production unit that can contain multiple model calls, API calls, tool executions, or workflow steps.
 
-### loomloom
+### LoomCog
 
-An AI work compiler and runtime. loomloom turns AI work into reusable intermediate representation, compiles it for execution, and returns observable runs, result rows, workbooks, and artifacts.
+An AI work compiler and runtime. LoomCog turns AI work into reusable intermediate representation, compiles it for execution, and returns observable runs, result rows, workbooks, and artifacts.
 
 ### Reusable AI work IR
 
-The typed intermediate representation of a loomloom workflow: inputs, steps, dependencies, execution policies, model use, and expected outputs. TemplateSpec is the source format used to define private AI work IR.
+The typed intermediate representation of a LoomCog workflow: inputs, steps, dependencies, execution policies, model use, and expected outputs. TemplateSpec is the source format used to define private AI work IR.
 
 ### SkillCompiler
 
-The reference compiler integrated into the loomloom CLI. It transforms AI work into reusable IR and a compiled execution system.
+The reference compiler integrated into the LoomCog CLI. It transforms AI work into reusable IR and a compiled execution system.
 
-## loomloom workflow objects
+## LoomCog workflow objects
 
 ```text
 Official template ── platform-maintained and executed directly
@@ -37,7 +37,7 @@ Private template ── created and versioned by a user with TemplateSpec
 | Term | Meaning |
 | --- | --- |
 | Template | A reusable AI work IR definition. |
-| Official template | A platform-maintained workflow discovered through `loomloom template list`. |
+| Official template | A platform-maintained workflow discovered through `loomcog template list`. |
 | Private template | A user-owned workflow created with TemplateSpec. Changes create a new immutable version. |
 | SkillBot | A deployable, modular AI system packaged from an approved immutable private-template snapshot. |
 | Listing | The Market object through which a SkillBot is published, priced, discovered, and run. |

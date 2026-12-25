@@ -1,7 +1,7 @@
 ---
-title: API Quickstart
-description: Discover an official template, prepare a confirmed run, and retrieve loomloom results through the API.
-icon: rocket
+title: "API Quickstart"
+description: "Discover an official template, prepare a confirmed run, and retrieve LoomCog results through the API."
+icon: "rocket"
 ---
 
 This guide uses the current CogFoundry API structure. The earlier ShengSuanYun guide used legacy `/batch/v1` paths; new integrations should use the `/loom/v1` operations generated from the OpenAPI document in this repository.

@@ -1,7 +1,7 @@
 ---
-title: Money Units and Confirmation
-description: Interpret loomloom amounts and implement the required paid-execution gate.
-icon: circle-dollar-sign
+title: "Money Units and Confirmation"
+description: "Interpret LoomCog amounts and implement the required paid-execution gate."
+icon: "circle-dollar-sign"
 ---
 
 Backend fields ending in `FeeT`, `CostT`, `AmountT`, or `PayableT` use this scale:

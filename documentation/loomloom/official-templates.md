@@ -1,7 +1,7 @@
 ---
-title: Official templates
-description: Discover and run CogFoundry-maintained loomloom workflows.
-icon: badge-check
+title: "Official templates"
+description: "Discover and run CogFoundry-maintained LoomCog workflows."
+icon: "badge-check"
 ---
 
 Official templates are CogFoundry-maintained workflows intended to provide the shortest path from structured input to a repeatable result.
@@ -9,7 +9,7 @@ Official templates are CogFoundry-maintained workflows intended to provide the s
 ## Discover what is available
 
 ```bash
-loomloom template list
+loomcog template list
 ```
 
 Availability can vary by environment and permission. Treat this command as the source of truth rather than relying on a static catalog.
@@ -28,8 +28,8 @@ If an ID does not appear in `template list`, it is not available to your current
 ## Inspect the current schema
 
 ```bash
-loomloom template schema <template-id>
-loomloom template schema <template-id> --output json
+loomcog template schema <template-id>
+loomcog template schema <template-id> --output json
 ```
 
 The schema is the authoritative definition of:
@@ -42,11 +42,11 @@ The schema is the authoritative definition of:
 ## Recommended workbook flow
 
 ```bash
-loomloom template download <template-id> --output-file ./input.xlsx
-loomloom template validate-file <template-id> ./input.xlsx
-loomloom template precheck-file <template-id> ./input.xlsx
+loomcog template download <template-id> --output-file ./input.xlsx
+loomcog template validate-file <template-id> ./input.xlsx
+loomcog template precheck-file <template-id> ./input.xlsx
 # Review the estimate and explicitly confirm before continuing.
-loomloom template submit-file <template-id> ./input.xlsx \
+loomcog template submit-file <template-id> ./input.xlsx \
   --client-request-id <stable-id>
 ```
 
@@ -61,10 +61,10 @@ After submission, keep the returned run ID and use the [run and result commands]
 For programmatic input, keep validation, estimation, and execution separate:
 
 ```bash
-loomloom run validate <template-id> --file ./rows.jsonl
-loomloom run precheck <template-id> --file ./rows.jsonl
+loomcog run validate <template-id> --file ./rows.jsonl
+loomcog run precheck <template-id> --file ./rows.jsonl
 # Review the estimate and explicitly confirm before continuing.
-loomloom run execute <template-id> --file ./rows.jsonl \
+loomcog run execute <template-id> --file ./rows.jsonl \
   --client-request-id <stable-id>
 ```
 

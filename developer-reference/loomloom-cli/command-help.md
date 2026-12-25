@@ -1,31 +1,31 @@
 ---
-title: Command Help
-description: Inspect loomloom commands, flags, and the current command tree.
-icon: book-open
+title: "Command Help"
+description: "Inspect LoomCog commands, flags, and the current command tree."
+icon: "book-open"
 ---
 
 Use the CLI's built-in help as the source of truth for the version installed on your machine.
 
 ```bash
-loomloom --help
-loomloom <command> --help
-loomloom <command> <subcommand> --help
-loomloom --version
+loomcog --help
+loomcog <command> --help
+loomcog <command> <subcommand> --help
+loomcog --version
 ```
 
 For example:
 
 ```bash
-loomloom run --help
-loomloom run precheck --help
-loomloom template-spec docs --help
+loomcog run --help
+loomcog run precheck --help
+loomcog template-spec docs --help
 ```
 
 ## Global flags
 
 | Flag | Default | Purpose |
 | --- | --- | --- |
-| `-s, --server <url>` | Configured server | Override the loomloom base URL for this invocation |
+| `-s, --server <url>` | Configured server | Override the LoomCog base URL for this invocation |
 | `-t, --token <token>` | Configured token | Override the bearer token; prefer `LOOMLOOM_TOKEN` to avoid shell history exposure |
 | `--timeout <duration>` | `30s` | Set the HTTP request timeout |
 | `-o, --output <format>` | `text` | Select `text` or `json` |
@@ -36,24 +36,24 @@ loomloom template-spec docs --help
 Global flags can be used with subcommands:
 
 ```bash
-loomloom run list --output json --timeout 45s
+loomcog run list --output json --timeout 45s
 ```
 
 ## Authentication and Server profiles
 
 ```bash
 # Browser login for either preset platform
-loomloom login --server "https://loomloom.shengsuanyun.com/loom/v1"
-loomloom login --server "https://loomloom.cogfoundry.ai/loom/v1"
-loomloom login --server "https://loomloom.shengsuanyun.com/loom/v1" --no-browser
+loomcog login --server "https://loomloom.shengsuanyun.com/loom/v1"
+loomcog login --server "https://loomloom.cogfoundry.ai/loom/v1"
+loomcog login --server "https://loomloom.shengsuanyun.com/loom/v1" --no-browser
 
 # Remove the active profile's saved browser credential
-loomloom logout --output json
+loomcog logout --output json
 
 # Manage verified Servers
-loomloom server list --output json
-loomloom server use <name-or-server>
-loomloom server remove <name-or-server>
+loomcog server list --output json
+loomcog server use <name-or-server>
+loomcog server remove <name-or-server>
 ```
 
 Browser login is available for ShengSuanYun and CogFoundry. Custom Servers use an API Token verified through `doctor`.
@@ -63,9 +63,9 @@ Browser login is available for ShengSuanYun and CogFoundry. Custom Servers use a
 Programmatic official-template execution is intentionally separated into three commands:
 
 ```bash
-loomloom run validate <template-id> --file rows.jsonl
-loomloom run precheck <template-id> --file rows.jsonl
-loomloom run execute <template-id> --file rows.jsonl \
+loomcog run validate <template-id> --file rows.jsonl
+loomcog run precheck <template-id> --file rows.jsonl
+loomcog run execute <template-id> --file rows.jsonl \
   --client-request-id <id> \
   --callback-url <https-url>
 ```
@@ -79,7 +79,7 @@ loomloom run execute <template-id> --file rows.jsonl \
 ## TemplateSpec documentation language
 
 ```bash
-loomloom template-spec docs [topic] --lang en|zh-CN
+loomcog template-spec docs [topic] --lang en|zh-CN
 ```
 
 Available topics include `spec`, `authoring`, `examples`, `conversation`, `metadata`, `inputs`, `steps`, `bindings`, and `execution-units`; `all` prints the complete bundled set. Omit the topic to print the index. The `--lang` flag defaults to `en`; use `zh-CN` for Simplified Chinese.

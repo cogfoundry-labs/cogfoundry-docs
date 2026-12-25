@@ -1,7 +1,7 @@
 ---
-title: Environment Variables
-description: Configure the loomloom CLI through environment variables.
-icon: variable
+title: "Environment Variables"
+description: "Configure the LoomCog CLI through environment variables."
+icon: "variable"
 ---
 
 | Variable | Required | Description |
@@ -14,7 +14,7 @@ icon: variable
 Do not guess a profile-specific variable. Register the exact Server and Token pair, then read `token_env` from the successful result:
 
 ```bash
-loomloom doctor --server "<exact-server>" --token "<matching-token>" --output json
+loomcog doctor --server "<exact-server>" --token "<matching-token>" --output json
 ```
 
 ## Precedence
@@ -29,7 +29,7 @@ For the token, resolution order is:
 
 1. `--token`
 2. Active profile's generated `LOOMLOOM_TOKEN_<PROFILE>` variable
-3. Browser credential saved by `loomloom login` for that profile
+3. Browser credential saved by `loomcog login` for that profile
 4. `LOOMLOOM_TOKEN` only when it is bound to the selected Server
 
 Legacy `BATCHJOB_SERVER` and `BATCHJOB_TOKEN` are not part of the `v0.2.1` profile resolution path. New setups should use verified profiles and their generated Token variables.
@@ -39,7 +39,7 @@ Legacy `BATCHJOB_SERVER` and `BATCHJOB_TOKEN` are not part of the `v0.2.1` profi
 Pass the Server and Token explicitly to the first verification rather than relying on temporary global variables:
 
 ```bash
-loomloom doctor \
+loomcog doctor \
   --server "https://loomloom.cogfoundry.ai/loom/v1" \
   --token "<cogfoundry-api-token>" \
   --output json

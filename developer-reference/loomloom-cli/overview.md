@@ -1,32 +1,32 @@
 ---
-title: loomloom CLI
-description: Command-line reference for installing, configuring, and using loomloom.
-icon: terminal
+title: "LoomCog CLI"
+description: "Command-line reference for installing, configuring, and using LoomCog."
+icon: "terminal"
 ---
 
 <Note>
-  This reference covers loomloom `v0.2.1`. Use `loomloom <command> --help` as the syntax source of truth for your installed version.
+  This reference covers LoomCog `v0.2.1`. Use `loomcog <command> --help` as the syntax source of truth for your installed version.
 </Note>
 
-The loomloom CLI connects local files and developer tools to hosted loomloom workflows. It supports browser or API Token authentication, verified Server profiles, official templates, private TemplateSpec versions, Market SkillBots, run monitoring, and result retrieval.
+The LoomCog CLI connects local files and developer tools to hosted LoomCog workflows. It supports browser or API Token authentication, verified Server profiles, official templates, private TemplateSpec versions, Market SkillBots, run monitoring, and result retrieval.
 
 This reference documents the currently implemented CLI behavior.
 
 ## Start here
 
-1. [Install loomloom](/documentation/loomloom/installation).
+1. [Install LoomCog](/documentation/loomloom/installation).
 2. [Choose a platform and authenticate](/developer-reference/loomloom-cli/authentication).
 3. Verify the active environment:
 
 ```bash
-loomloom doctor --output json
+loomcog doctor --output json
 ```
 
 4. Discover official templates:
 
 ```bash
-loomloom template list
-loomloom template schema <template-id> --output json
+loomcog template list
+loomcog template schema <template-id> --output json
 ```
 
 ## Command map

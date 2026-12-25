@@ -1,7 +1,7 @@
 ---
-title: API Authentication
-description: Authenticate loomloom API requests with a CogFoundry API token.
-icon: key-round
+title: "API Authentication"
+description: "Authenticate LoomCog API requests with a CogFoundry API token."
+icon: "key-round"
 ---
 
 Create or copy an API token from the [CogFoundry API Keys console](https://console.cogfoundry.ai/api-keys), then send it as a bearer credential:

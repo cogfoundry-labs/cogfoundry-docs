@@ -1,14 +1,14 @@
 ---
-title: Output Formats
-description: Choose human-readable or machine-readable loomloom CLI output.
-icon: braces
+title: "Output Formats"
+description: "Choose human-readable or machine-readable LoomCog CLI output."
+icon: "braces"
 ---
 
 The global `--output` flag accepts `text` or `json`.
 
 ```bash
-loomloom template list --output text
-loomloom template list --output json
+loomcog template list --output text
+loomcog template list --output json
 ```
 
 ## Text output
@@ -20,8 +20,8 @@ Text is the default and is intended for terminal use. Commands generally use rea
 Use JSON when another command, script, or agent consumes the result:
 
 ```bash
-loomloom template list --output json
-loomloom run get <run-id> --output json
+loomcog template list --output json
+loomcog run get <run-id> --output json
 ```
 
 Preserve opaque identifiers such as `runId`, `inputFileId`, `reviewRequestId`, and `runTransactionId` exactly. Do not derive an ID from a display name or convert one ID type into another.

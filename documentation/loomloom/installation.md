@@ -1,73 +1,69 @@
 ---
-title: Install loomloom
-description: Install the loomloom CLI and its integration package from GitHub.
-icon: download
+title: "Install LoomCog"
+description: "Install the LoomCog CLI and its agent Skill."
+icon: "download"
 ---
 
-The loomloom CLI is the developer interface for defining, compiling, executing, and managing AI work as software. The official installer also installs the integration package for one supported agent. These docs cover the `v0.2.1` public beta release.
-
-<Note>
-  Running the installer without `--version` resolves the latest stable release. Use `--channel beta` when you explicitly want the newest beta build.
-</Note>
+The LoomCog CLI is the developer interface for defining, compiling, executing, and managing AI work as software. Install [Node.js and npm](https://nodejs.org/en/download) first. The npm package installs the CLI; agent Skill setup is optional.
 
 ## macOS and Linux
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/cogfoundry-labs/loomloom/main/install.sh | bash
-```
-
-To pin a release or select the beta channel:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/cogfoundry-labs/loomloom/main/install.sh | \
-  bash -s -- --version <release-tag>
-
-curl -fsSL https://raw.githubusercontent.com/cogfoundry-labs/loomloom/main/install.sh | \
-  bash -s -- --channel beta
-```
-
-Choose another supported agent with `--agent`:
-
-```bash
-# Claude Code
-curl -fsSL https://raw.githubusercontent.com/cogfoundry-labs/loomloom/main/install.sh | \
-  bash -s -- --agent claude
-
-# OpenClaw
-curl -fsSL https://raw.githubusercontent.com/cogfoundry-labs/loomloom/main/install.sh | \
-  bash -s -- --agent openclaw
+npm install -g @cogfoundry/loomcog
+loomcog --version
 ```
 
 ## Windows PowerShell
 
 ```powershell
-irm https://raw.githubusercontent.com/cogfoundry-labs/loomloom/main/install.ps1 | iex
+npm.cmd install -g @cogfoundry/loomcog
+loomcog --version
 ```
 
-To install the package for another agent:
+## Install the agent Skill
 
-```powershell
-# Claude Code
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/cogfoundry-labs/loomloom/main/install.ps1))) -Agent claude
+For Codex, install the CLI and matching Skill together:
 
-# OpenClaw
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/cogfoundry-labs/loomloom/main/install.ps1))) -Agent openclaw
-```
+<Tabs>
+  <Tab title="macOS and Linux">
+    ```bash
+    npx @cogfoundry/loomcog@latest install --agent codex --yes
+    ```
+  </Tab>
+  <Tab title="Windows PowerShell">
+    ```powershell
+    npx.cmd @cogfoundry/loomcog@latest install --agent codex --yes
+    ```
+  </Tab>
+</Tabs>
+
+For another agent or a shell/PowerShell installation, follow the [official installation guide](https://github.com/cogfoundry-labs/LoomCog/blob/main/docs/quick-start/installation.md). The shell installers require the complete Skill destination through `--skill-dir` or `-SkillDir`; the destination must end in `loomcog`.
+
+## Select a release
+
+To install the beta channel:
+
+<Tabs>
+  <Tab title="macOS and Linux">
+    ```bash
+    npm install -g @cogfoundry/loomcog@beta
+    ```
+  </Tab>
+  <Tab title="Windows PowerShell">
+    ```powershell
+    npm.cmd install -g @cogfoundry/loomcog@beta
+    ```
+  </Tab>
+</Tabs>
+
+To pin a version, replace `beta` with the npm release version you need.
 
 ## Verify the installation
-
-```bash
-loomloom --version
-```
 
 Next, [configure your credentials](/documentation/loomloom/configure-credentials) and run:
 
 ```bash
-loomloom doctor --output json
+loomcog doctor --output json
 ```
 
-The agent package uses a small core Skill plus focused reference modules for setup, execution, billing, TemplateSpec, Market, local Skills, and CLI error handling. The installer places the complete package for the selected agent.
-
-<Info>
-  GitHub is the default distribution source. Choosing GitHub or an explicitly requested Gitee mirror does not select a loomloom platform, Server, or credential.
-</Info>
+Installing the CLI does not select a Server or credential.

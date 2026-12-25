@@ -1,7 +1,7 @@
 ---
-title: Troubleshooting
-description: Diagnose common loomloom CLI setup, input, execution, and local Skill failures.
-icon: wrench
+title: "Troubleshooting"
+description: "Diagnose common LoomCog CLI setup, input, execution, and local Skill failures."
+icon: "wrench"
 ---
 
 ## Choose the first check
@@ -9,7 +9,7 @@ icon: wrench
 | Symptom | First action |
 | --- | --- |
 | Invalid flag, local file, JSON, workbook, or TemplateSpec | Fix the reported local input; do not start with `doctor` |
-| Authentication, endpoint, network, service-version, or unexpected server error | Run `loomloom doctor --output json` |
+| Authentication, endpoint, network, service-version, or unexpected server error | Run `loomcog doctor --output json` |
 | Paid or state-changing request failed ambiguously | Query remote state before any retry |
 
 ## Configuration failures
@@ -21,7 +21,7 @@ https://loomloom.shengsuanyun.com/loom/v1
 https://loomloom.cogfoundry.ai/loom/v1
 ```
 
-For either preset platform, prefer `loomloom login` when browser authorization is available. For an API Token, use the console belonging to the selected platform, verify the exact pair with `doctor --server ... --token ... --output json`, and persist it under the returned `token_env`. Never paste a real Token into an issue or log.
+For either preset platform, prefer `loomcog login` when browser authorization is available. For an API Token, use the console belonging to the selected platform, verify the exact pair with `doctor --server ... --token ... --output json`, and persist it under the returned `token_env`. Never paste a real Token into an issue or log.
 
 If the CLI reports a platform mismatch, stop. Verify that server and token were issued for the same platform and environment. Do not work around the check by sending the token to a different host.
 
@@ -38,9 +38,9 @@ If the CLI reports a platform mismatch, stop. Verify that server and token were 
 Use:
 
 ```bash
-loomloom run get <run-id> --output json
-loomloom run watch <run-id> --max-wait 30m
-loomloom usage get <run-transaction-id> --output json
+loomcog run get <run-id> --output json
+loomcog run watch <run-id> --max-wait 30m
+loomcog usage get <run-transaction-id> --output json
 ```
 
 Do not construct a run-detail URL. If an artifact signed URL has expired, retrieve current result metadata or rerun `artifact download`; do not store the old URL.
@@ -53,7 +53,7 @@ If a dry run returns `output_dir_name_mismatch`, append the returned `skillName`
 
 ## Report a reproducible issue
 
-Open an issue in the [loomloom GitHub repository](https://github.com/cogfoundry-labs/loomloom/issues) with:
+Open an issue in the [LoomCog GitHub repository](https://github.com/cogfoundry-labs/LoomCog/issues) with:
 
 - CLI version
 - operating system and architecture

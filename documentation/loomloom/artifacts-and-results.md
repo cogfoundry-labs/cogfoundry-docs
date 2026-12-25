@@ -1,21 +1,21 @@
 ---
-title: Artifacts and results
-description: Retrieve row results, result workbooks, and generated files from a loomloom run.
-icon: package-open
+title: "Artifacts and results"
+description: "Retrieve row results, result workbooks, and generated files from a LoomCog run."
+icon: "package-open"
 ---
 
-loomloom exposes three complementary result views. Use the run ID returned at submission to retrieve each one.
+LoomCog exposes three complementary result views. Use the run ID returned at submission to retrieve each one.
 
 | Result | Best for | Command |
 | --- | --- | --- |
-| Result rows | Programmatic inspection of row status and inline output | `loomloom run result-rows <run-id>` |
-| Result workbook | Reviewing input, output, and errors in Excel | `loomloom run result-workbook <run-id>` |
-| Artifacts | Downloading generated images, videos, or files | `loomloom artifact list/download <run-id>` |
+| Result rows | Programmatic inspection of row status and inline output | `loomcog run result-rows <run-id>` |
+| Result workbook | Reviewing input, output, and errors in Excel | `loomcog run result-workbook <run-id>` |
+| Artifacts | Downloading generated images, videos, or files | `loomcog artifact list/download <run-id>` |
 
 ## Download the result workbook
 
 ```bash
-loomloom run result-workbook <run-id> --output-file ./result.xlsx
+loomcog run result-workbook <run-id> --output-file ./result.xlsx
 ```
 
 The server-generated workbook uses the submitted input snapshot to align each result with its original row. It remains useful when a run is partially failed because completed and failed rows can be reviewed together.
@@ -23,8 +23,8 @@ The server-generated workbook uses the submitted input snapshot to align each re
 ## Inspect and download artifacts
 
 ```bash
-loomloom artifact list <run-id>
-loomloom artifact download <run-id> --output-dir ./artifacts
+loomcog artifact list <run-id>
+loomcog artifact download <run-id> --output-dir ./artifacts
 ```
 
 Text results may be returned inline. Generated file outputs are exposed as artifacts and can be downloaded to a directory you control.
@@ -32,7 +32,7 @@ Text results may be returned inline. Generated file outputs are exposed as artif
 ## Programmatic result inspection
 
 ```bash
-loomloom run result-rows <run-id> --output json
+loomcog run result-rows <run-id> --output json
 ```
 
 Use JSON output when another command or program will consume the response. Keep identifiers unchanged when chaining commands.
