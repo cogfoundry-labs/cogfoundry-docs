@@ -510,7 +510,7 @@
                         "thinkingBudget": 5000
                       }
                     }
-                  },s
+                  },
                   "summary": "With Thinking",
                   "description": "Enable thinking configuration to display the model's internal reasoning"
                 }
