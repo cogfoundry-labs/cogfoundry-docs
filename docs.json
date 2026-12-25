@@ -178,6 +178,32 @@
             }
           }
         ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "OpenAI Compatible API",
+            "openapi": {
+              "source": "api-reference/openai.openapi.json",
+              "directory": "api-reference/openai"
+            }
+          },
+          {
+            "group": "Anthropic Compatible API",
+            "openapi": {
+              "source": "api-reference/anthropic.openapi.json",
+              "directory": "api-reference/anthropic"
+            }
+          },
+          {
+            "group": "Google Compatible API",
+            "openapi": {
+              "source": "api-reference/google.openapi.json",
+              "directory": "api-reference/google"
+            }
+          }
+        ]
       }
     ]
   },
