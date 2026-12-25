@@ -251,8 +251,8 @@
         "header": "Source",
         "items": [
           {
-            "label": "loomloom",
-            "href": "https://github.com/cogfoundry-labs/loomloom"
+            "label": "LoomCog",
+            "href": "https://github.com/cogfoundry-labs/LoomCog"
           },
           {
             "label": "Documentation",
