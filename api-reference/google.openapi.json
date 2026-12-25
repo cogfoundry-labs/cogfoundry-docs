@@ -7,16 +7,12 @@
   },
   "tags": [
     {
-      "name": "Content Generation (v1)"
+      "name": "Content Generation (v1)",
+      "description": "Generate content using the v1 Gemini-compatible API."
     },
     {
-      "name": "Content Generation (v1beta)"
-    },
-    {
-      "name": "Chat"
-    },
-    {
-      "name": "Image Generation"
+      "name": "Content Generation (v1beta)",
+      "description": "Generate content using the v1beta Gemini-compatible API."
     }
   ],
   "paths": {
@@ -35,39 +31,9 @@
             "in": "path",
             "description": "Currently supports only Gemini models, including image generation models; support for all CogFoundry models is planned",
             "required": true,
-            "example": "",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "google/gemini-3-pro-preview",
-                "google/gemini-2.5-flash"
-              ],
-              "examples": [
-                "google/gemini-3-pro-preview"
-              ]
-            }
-          },
-          {
-            "name": "key",
-            "in": "query",
-            "description": "Google AI Studio API Key (authentication method 1: query parameter). Obtain it from https://aistudio.google.com/apikey",
-            "required": false,
+            "example": "google/gemini-3.5-flash",
             "schema": {
               "type": "string"
-            }
-          },
-          {
-            "name": "alt",
-            "in": "query",
-            "description": "Response format:\n- json: Standard JSON response (default)\n- sse: Server-Sent Events streaming response",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "json",
-                "sse"
-              ],
-              "default": "json"
             }
           }
         ],
@@ -84,7 +50,7 @@
                     "type": "array",
                     "description": "Conversation contents in chronological order. Each message contains a role and content parts",
                     "items": {
-                      "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-Content"
+                      "$ref": "#/components/schemas/GeminiChatRequestContent"
                     },
                     "minItems": 1
                   },
@@ -106,7 +72,7 @@
                         "type": "array",
                         "description": "List of content parts. A message can contain multiple parts (text, images, audio, video, function calls, and more)",
                         "items": {
-                          "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-Part"
+                          "$ref": "#/components/schemas/GeminiChatRequestPart"
                         },
                         "minItems": 1
                       }
@@ -224,7 +190,7 @@
                         ]
                       },
                       "thinkingConfig": {
-                        "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-ThinkingConfig",
+                        "$ref": "#/components/schemas/GeminiChatRequestThinkingConfig",
                         "description": "Thinking configuration. When enabled, the model displays its internal reasoning"
                       }
                     }
@@ -233,21 +199,21 @@
                     "type": "array",
                     "description": "Safety settings controlling content filtering strictness. Different thresholds can be set for different categories of harmful content",
                     "items": {
-                      "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-ChatSafetySettings"
+                      "$ref": "#/components/schemas/GeminiChatRequestChatSafetySettings"
                     }
                   },
                   "tools": {
                     "type": "array",
                     "description": "Available tools, including function calling, Google Search, and code execution",
                     "items": {
-                      "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-ChatTool"
+                      "$ref": "#/components/schemas/GeminiChatRequestChatTool"
                     }
                   },
                   "toolConfig": {
                     "type": "object",
                     "properties": {
                       "functionCallingConfig": {
-                        "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-FunctionCallingConfig",
+                        "$ref": "#/components/schemas/GeminiChatRequestFunctionCallingConfig",
                         "description": "Function calling configuration"
                       }
                     }
@@ -555,135 +521,21 @@
         },
         "responses": {
           "200": {
-            "description": "Successful response - returns generated content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Gemini%20Chat%20%E5%93%8D%E5%BA%94"
-                },
-                "example": {
-                  "candidates": [
-                    {
-                      "content": {
-                        "parts": [
-                          {
-                            "text": "Hello! I am Gemini, a large language model developed by Google. I can help with conversations, answering questions, analyzing images and videos, writing code, and more. How can I help you?"
-                          }
-                        ],
-                        "role": "model"
-                      },
-                      "finishReason": "STOP",
-                      "index": 0,
-                      "safetyRatings": [
-                        {
-                          "category": "HARM_CATEGORY_SEXUALLY_EXPLICIT",
-                          "probability": "NEGLIGIBLE"
-                        },
-                        {
-                          "category": "HARM_CATEGORY_HATE_SPEECH",
-                          "probability": "NEGLIGIBLE"
-                        },
-                        {
-                          "category": "HARM_CATEGORY_HARASSMENT",
-                          "probability": "NEGLIGIBLE"
-                        },
-                        {
-                          "category": "HARM_CATEGORY_DANGEROUS_CONTENT",
-                          "probability": "NEGLIGIBLE"
-                        }
-                      ]
-                    }
-                  ],
-                  "usageMetadata": {
-                    "promptTokenCount": 8,
-                    "candidatesTokenCount": 45,
-                    "totalTokenCount": 53
-                  }
-                }
-              },
-              "text/event-stream": {
-                "schema": {
-                  "type": "string",
-                  "description": "Server-Sent Events streaming response (returned when alt=sse)"
-                }
-              }
-            },
-            "headers": {}
+            "$ref": "#/components/responses/GeminiV1GenerateContent200Response"
           },
           "400": {
-            "description": "Bad request - invalid parameters or missing required fields",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GeminiError"
-                },
-                "example": {
-                  "error": {
-                    "code": 400,
-                    "message": "Invalid request: missing required field 'contents'",
-                    "status": "INVALID_ARGUMENT"
-                  }
-                }
-              }
-            },
-            "headers": {}
+            "$ref": "#/components/responses/GeminiV1GenerateContent400Response"
           },
           "401": {
-            "description": "Authentication failed - API Key is invalid or missing",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GeminiError"
-                },
-                "example": {
-                  "error": {
-                    "code": 401,
-                    "message": "Request is missing required authentication credential.",
-                    "status": "UNAUTHENTICATED"
-                  }
-                }
-              }
-            },
-            "headers": {}
+            "$ref": "#/components/responses/GeminiV1GenerateContent401Response"
           },
           "429": {
-            "description": "Rate limit exceeded - API rate limit or quota exceeded",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GeminiError"
-                },
-                "example": {
-                  "error": {
-                    "code": 429,
-                    "message": "Resource has been exhausted (e.g. check quota).",
-                    "status": "RESOURCE_EXHAUSTED"
-                  }
-                }
-              }
-            },
-            "headers": {}
+            "$ref": "#/components/responses/GenericRateLimitResponse"
           },
           "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GeminiError"
-                }
-              }
-            },
-            "headers": {}
+            "$ref": "#/components/responses/GenericServerErrorResponse"
           }
-        },
-        "security": [
-          {
-            "ApiKeyHeader": []
-          },
-          {
-            "ApiKeyQuery": []
-          }
-        ]
+        }
       }
     },
     "/v1/models/{model}:streamGenerateContent": {
@@ -701,36 +553,23 @@
             "in": "path",
             "description": "Model name",
             "required": true,
-            "example": "",
+            "example": "google/gemini-3.5-flash",
             "schema": {
-              "type": "string",
-              "examples": [
-                "google/gemini-3-pro-preview"
-              ]
+              "type": "string"
             }
           },
           {
             "name": "alt",
             "in": "query",
-            "description": "Response format:\n- json: Standard JSON response (default)\n- sse: Server-Sent Events streaming response",
-            "required": true,
+            "description": "Optional response format selector. Observed CogFoundry calls using alt=json or alt=sse returned text/event-stream; a v1beta call without alt also returned data events.",
+            "required": false,
             "example": "sse",
             "schema": {
               "type": "string",
               "enum": [
                 "sse",
                 "json"
-              ],
-              "default": "sse"
-            }
-          },
-          {
-            "name": "key",
-            "in": "query",
-            "description": "Google AI Studio API Key (authentication method 1)",
-            "required": false,
-            "schema": {
-              "type": "string"
+              ]
             }
           }
         ],
@@ -747,7 +586,7 @@
                     "type": "array",
                     "description": "Conversation contents in chronological order. Each message contains a role and content parts",
                     "items": {
-                      "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-Content"
+                      "$ref": "#/components/schemas/GeminiChatRequestContent"
                     },
                     "minItems": 1
                   },
@@ -769,7 +608,7 @@
                         "type": "array",
                         "description": "List of content parts. A message can contain multiple parts (text, images, audio, video, function calls, and more)",
                         "items": {
-                          "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-Part"
+                          "$ref": "#/components/schemas/GeminiChatRequestPart"
                         },
                         "minItems": 1
                       }
@@ -887,7 +726,7 @@
                         ]
                       },
                       "thinkingConfig": {
-                        "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-ThinkingConfig",
+                        "$ref": "#/components/schemas/GeminiChatRequestThinkingConfig",
                         "description": "Thinking configuration. When enabled, the model displays its internal reasoning"
                       }
                     }
@@ -896,21 +735,21 @@
                     "type": "array",
                     "description": "Safety settings controlling content filtering strictness. Different thresholds can be set for different categories of harmful content",
                     "items": {
-                      "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-ChatSafetySettings"
+                      "$ref": "#/components/schemas/GeminiChatRequestChatSafetySettings"
                     }
                   },
                   "tools": {
                     "type": "array",
                     "description": "Available tools, including function calling, Google Search, and code execution",
                     "items": {
-                      "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-ChatTool"
+                      "$ref": "#/components/schemas/GeminiChatRequestChatTool"
                     }
                   },
                   "toolConfig": {
                     "type": "object",
                     "properties": {
                       "functionCallingConfig": {
-                        "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-FunctionCallingConfig",
+                        "$ref": "#/components/schemas/GeminiChatRequestFunctionCallingConfig",
                         "description": "Function calling configuration"
                       }
                     }
@@ -931,26 +770,47 @@
         },
         "responses": {
           "200": {
-            "description": "Success - returns a streaming response",
+            "$ref": "#/components/responses/GeminiV1StreamGenerateContent200Response"
+          },
+          "400": {
+            "description": "Bad request; the example was observed when the model was unavailable.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "string",
-                  "description": "Streaming JSON response, one JSON object per line"
+                  "$ref": "#/components/schemas/GeminiObservedRequestError"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request",
+                    "message": "model \"google/this-model-does-not-exist\" is not available",
+                    "type": "bad_request"
+                  }
                 }
               }
-            },
-            "headers": {}
-          }
-        },
-        "security": [
-          {
-            "ApiKeyQuery": []
+            }
           },
-          {
-            "ApiKeyHeader": []
+          "401": {
+            "description": "Authentication failed; the example was observed for an invalid API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeminiObservedAuthenticationError"
+                },
+                "example": {
+                  "code": 40111,
+                  "data": {},
+                  "msg": "invalid API key"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/GenericRateLimitResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/GenericServerErrorResponse"
           }
-        ]
+        }
       }
     },
     "/v1beta/models/{model}:generateContent": {
@@ -968,35 +828,9 @@
             "in": "path",
             "description": "Model name (Beta may include experimental models)",
             "required": true,
-            "example": "",
-            "schema": {
-              "type": "string",
-              "examples": [
-                "google/gemini-3-pro-preview"
-              ]
-            }
-          },
-          {
-            "name": "key",
-            "in": "query",
-            "description": "Google AI Studio API Key",
-            "required": false,
+            "example": "google/gemini-3.5-flash",
             "schema": {
               "type": "string"
-            }
-          },
-          {
-            "name": "alt",
-            "in": "query",
-            "description": "Response format",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "json",
-                "sse"
-              ],
-              "default": "json"
             }
           }
         ],
@@ -1013,7 +847,7 @@
                     "type": "array",
                     "description": "Conversation contents in chronological order. Each message contains a role and content parts",
                     "items": {
-                      "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-Content"
+                      "$ref": "#/components/schemas/GeminiChatRequestContent"
                     },
                     "minItems": 1
                   },
@@ -1035,7 +869,7 @@
                         "type": "array",
                         "description": "List of content parts. A message can contain multiple parts (text, images, audio, video, function calls, and more)",
                         "items": {
-                          "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-Part"
+                          "$ref": "#/components/schemas/GeminiChatRequestPart"
                         },
                         "minItems": 1
                       }
@@ -1153,7 +987,7 @@
                         ]
                       },
                       "thinkingConfig": {
-                        "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-ThinkingConfig",
+                        "$ref": "#/components/schemas/GeminiChatRequestThinkingConfig",
                         "description": "Thinking configuration. When enabled, the model displays its internal reasoning"
                       }
                     }
@@ -1162,21 +996,21 @@
                     "type": "array",
                     "description": "Safety settings controlling content filtering strictness. Different thresholds can be set for different categories of harmful content",
                     "items": {
-                      "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-ChatSafetySettings"
+                      "$ref": "#/components/schemas/GeminiChatRequestChatSafetySettings"
                     }
                   },
                   "tools": {
                     "type": "array",
                     "description": "Available tools, including function calling, Google Search, and code execution",
                     "items": {
-                      "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-ChatTool"
+                      "$ref": "#/components/schemas/GeminiChatRequestChatTool"
                     }
                   },
                   "toolConfig": {
                     "type": "object",
                     "properties": {
                       "functionCallingConfig": {
-                        "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-FunctionCallingConfig",
+                        "$ref": "#/components/schemas/GeminiChatRequestFunctionCallingConfig",
                         "description": "Function calling configuration"
                       }
                     }
@@ -1196,25 +1030,47 @@
         },
         "responses": {
           "200": {
-            "description": "Successful response",
+            "$ref": "#/components/responses/GeminiV1BetaGenerateContent200Response"
+          },
+          "400": {
+            "description": "Bad request; the example was observed when the model was unavailable.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Gemini%20Chat%20%E5%93%8D%E5%BA%94"
+                  "$ref": "#/components/schemas/GeminiObservedRequestError"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request",
+                    "message": "model \"google/this-model-does-not-exist\" is not available",
+                    "type": "bad_request"
+                  }
                 }
               }
-            },
-            "headers": {}
-          }
-        },
-        "security": [
-          {
-            "ApiKeyQuery": []
+            }
           },
-          {
-            "ApiKeyHeader": []
+          "401": {
+            "description": "Authentication failed; the example was observed for an invalid API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeminiObservedAuthenticationError"
+                },
+                "example": {
+                  "code": 40111,
+                  "data": {},
+                  "msg": "invalid API key"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/GenericRateLimitResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/GenericServerErrorResponse"
           }
-        ]
+        }
       }
     },
     "/v1beta/models/{model}:streamGenerateContent": {
@@ -1232,19 +1088,7 @@
             "in": "path",
             "description": "Model name",
             "required": true,
-            "example": "",
-            "schema": {
-              "type": "string",
-              "examples": [
-                "google/gemini-3-pro-preview"
-              ]
-            }
-          },
-          {
-            "name": "key",
-            "in": "query",
-            "description": "Google AI Studio API Key",
-            "required": false,
+            "example": "google/gemini-3.5-flash",
             "schema": {
               "type": "string"
             }
@@ -1252,8 +1096,8 @@
           {
             "name": "alt",
             "in": "query",
-            "description": "Response format:\n- json: Standard JSON response (default)\n- sse: Server-Sent Events streaming response",
-            "required": true,
+            "description": "Optional response format selector. Observed CogFoundry calls using alt=json or alt=sse returned text/event-stream; a v1beta call without alt also returned data events.",
+            "required": false,
             "example": "sse",
             "schema": {
               "type": "string",
@@ -1261,7 +1105,6 @@
                 "sse",
                 "json"
               ],
-              "default": "sse",
               "examples": [
                 "sse"
               ]
@@ -1281,7 +1124,7 @@
                     "type": "array",
                     "description": "Conversation contents in chronological order. Each message contains a role and content parts",
                     "items": {
-                      "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-Content"
+                      "$ref": "#/components/schemas/GeminiChatRequestContent"
                     },
                     "minItems": 1
                   },
@@ -1303,7 +1146,7 @@
                         "type": "array",
                         "description": "List of content parts. A message can contain multiple parts (text, images, audio, video, function calls, and more)",
                         "items": {
-                          "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-Part"
+                          "$ref": "#/components/schemas/GeminiChatRequestPart"
                         },
                         "minItems": 1
                       }
@@ -1421,7 +1264,7 @@
                         ]
                       },
                       "thinkingConfig": {
-                        "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-ThinkingConfig",
+                        "$ref": "#/components/schemas/GeminiChatRequestThinkingConfig",
                         "description": "Thinking configuration. When enabled, the model displays its internal reasoning"
                       }
                     }
@@ -1430,21 +1273,21 @@
                     "type": "array",
                     "description": "Safety settings controlling content filtering strictness. Different thresholds can be set for different categories of harmful content",
                     "items": {
-                      "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-ChatSafetySettings"
+                      "$ref": "#/components/schemas/GeminiChatRequestChatSafetySettings"
                     }
                   },
                   "tools": {
                     "type": "array",
                     "description": "Available tools, including function calling, Google Search, and code execution",
                     "items": {
-                      "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-ChatTool"
+                      "$ref": "#/components/schemas/GeminiChatRequestChatTool"
                     }
                   },
                   "toolConfig": {
                     "type": "object",
                     "properties": {
                       "functionCallingConfig": {
-                        "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-FunctionCallingConfig",
+                        "$ref": "#/components/schemas/GeminiChatRequestFunctionCallingConfig",
                         "description": "Function calling configuration"
                       }
                     }
@@ -1465,506 +1308,54 @@
         },
         "responses": {
           "200": {
-            "description": "Success - returns a streaming response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "string",
-                  "description": "Streaming JSON response"
-                }
-              }
-            },
-            "headers": {}
-          }
-        },
-        "security": [
-          {
-            "ApiKeyQuery": []
-          },
-          {
-            "ApiKeyHeader": []
-          }
-        ]
-      }
-    },
-    "/v1/chat/completions": {
-      "post": {
-        "summary": "*[Google] NB-1 Image Generation Chat API (Synchronous)",
-        "deprecated": false,
-        "description": "Multi-turn conversation with an AI model",
-        "tags": [
-          "Chat"
-        ],
-        "parameters": [
-          {
-            "name": "HTTP-Referer",
-            "in": "header",
-            "description": "Application website URL for ranking in CogFoundry Router",
-            "required": false,
-            "example": "https://www.postman.com",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "X-Title",
-            "in": "header",
-            "description": "Application name for ranking in CogFoundry Router",
-            "required": false,
-            "example": "Postman",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "properties": {
-                  "model": {
-                    "type": "string",
-                    "description": "Model ID used for the request."
-                  },
-                  "messages": {
-                    "type": "array",
-                    "items": {
-                      "$ref": "#/components/schemas/OpenAI-Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-Message"
-                    },
-                    "description": "List of conversation messages."
-                  },
-                  "stream": {
-                    "type": "boolean",
-                    "description": "Whether to use streaming.",
-                    "default": false
-                  },
-                  "online_search": {
-                    "type": "boolean",
-                    "description": "Whether to enable web search.",
-                    "default": false
-                  },
-                  "stream_options": {
-                    "$ref": "#/components/schemas/OpenAI-Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-%20StreamOptions",
-                    "description": "Streaming options, effective only when stream is true."
-                  },
-                  "max_tokens": {
-                    "type": "integer",
-                    "description": "Maximum completion tokens the model can generate per request."
-                  },
-                  "temperature": {
-                    "type": "number",
-                    "description": "Sampling temperature controlling the diversity of generated text.\nHigher values, such as 0.8, produce more random output; lower values, such as 0.2, produce more focused and deterministic output.",
-                    "minimum": 0,
-                    "maximum": 2,
-                    "exclusiveMaximum": true
-                  },
-                  "top_p": {
-                    "type": "number",
-                    "description": "Nucleus sampling probability threshold controlling generated text diversity.\nHigher top_p values produce more diverse text; lower values produce more deterministic text.\nSince both temperature and top_p control text diversity, it is recommended to set only one.",
-                    "minimum": 0,
-                    "maximum": 1,
-                    "exclusiveMaximum": true
-                  },
-                  "stop": {
-                    "oneOf": [
-                      {
-                        "type": "string"
-                      },
-                      {
-                        "type": "array",
-                        "items": {
-                          "type": "string"
-                        }
-                      }
-                    ],
-                    "description": "Generation stops when the model encounters a string specified by stop; the string itself is not output."
-                  },
-                  "n": {
-                    "type": "integer",
-                    "description": "Number of responses to generate. Set a larger n for multiple responses, such as creative writing or advertising copy.\nCurrently supported only by qwen-plus and doubao-pro, and fixed at 1 when tools is supplied.\nA larger n does not increase input token usage but increases output token usage.",
-                    "minimum": 1,
-                    "maximum": 4
-                  },
-                  "frequency_penalty": {
-                    "type": "number",
-                    "minimum": -2,
-                    "maximum": 2,
-                    "description": "Frequency penalty. Positive values penalize tokens based on their frequency in the text, reducing verbatim repetition."
-                  },
-                  "presence_penalty": {
-                    "type": "number",
-                    "minimum": -2,
-                    "maximum": 2,
-                    "description": "Presence penalty. Positive values penalize tokens based on whether they have already appeared, increasing the likelihood of new topics."
-                  },
-                  "logprobs": {
-                    "type": "boolean",
-                    "description": "Whether to return log probabilities of output tokens. If true, returns the log probability of each output token in message content. Supported by some models only."
-                  },
-                  "top_logprobs": {
-                    "type": "integer",
-                    "description": "An integer N from 0 to 20 specifying the top N tokens and their log probabilities at each output position. logprobs must be true when this is specified."
-                  },
-                  "auto_route": {
-                    "type": "boolean",
-                    "default": true,
-                    "description": "Whether to route model providers automatically."
-                  },
-                  "supplier": {
-                    "type": "string",
-                    "description": "Specify a model provider. Effective only when `auto_route=false`.",
-                    "enum": [
-                      "DeepSeek",
-                      "Bytedance",
-                      "OpenRouter",
-                      "Ali"
-                    ]
-                  },
-                  "reasoning": {
-                    "type": "object",
-                    "properties": {
-                      "effort": {
-                        "type": "string",
-                        "description": "Supports models that allow control of reasoning length",
-                        "enum": [
-                          "low",
-                          "medium",
-                          "high"
-                        ]
-                      },
-                      "max_tokens": {
-                        "type": "integer",
-                        "description": "Maximum reasoning tokens, controlling reasoning length for non-OpenAI thinking models"
-                      },
-                      "type": {
-                        "type": "string",
-                        "description": "Enable or disable thinking mode; options:\n**enabled**, **disabled**\nSupports most hybrid reasoning models"
-                      }
-                    },
-                    "description": "Set reasoning mode"
-                  }
-                },
-                "type": "object",
-                "required": [
-                  "model"
-                ]
-              },
-              "example": {
-                "stream": true,
-                "messages": [
-                  {
-                    "role": "user",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "This is an image of a road"
-                      },
-                      {
-                        "type": "image_url",
-                        "image_url": {
-                          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Gfp-wisconsin-madison-the-nature-boardwalk.jpg/2560px-Gfp-wisconsin-madison-the-nature-boardwalk.jpg"
-                        }
-                      },
-                      {
-                        "type": "text",
-                        "text": "Generate an image of a little girl running on the road in this image; an image must be generated"
-                      }
-                    ]
-                  }
-                ],
-                "stream_options": {
-                  "include_usage": true
-                },
-                "model": "google/gemini-2.5-flash-image"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OpenAI%20Chat%20%E5%93%8D%E5%BA%94%E4%BD%93"
-                },
-                "examples": {
-                  "1": {
-                    "summary": "Non-streaming response",
-                    "value": {
-                      "id": "2025102912501117466000AxcO7O3t",
-                      "provider": "Google",
-                      "model": "google/gemini-2.5-flash-image",
-                      "object": "chat.completion",
-                      "created": 1761713411,
-                      "choices": [
-                        {
-                          "index": 0,
-                          "message": {
-                            "role": "assistant",
-                            "content": "Here is your requested image: a little girl running on a road",
-                            "images": [
-                              {
-                                "type": "image_url",
-                                "image_url": {
-                                  "url": "data:image/png;base64,iVBORw0KGgo..."
-                                },
-                                "index": 0
-                              }
-                            ]
-                          },
-                          "finish_reason": "stop"
-                        }
-                      ],
-                      "usage": {
-                        "prompt_tokens": 3376,
-                        "completion_tokens": 1290,
-                        "total_tokens": 4666
-                      }
-                    }
-                  },
-                  "2": {
-                    "summary": "Streaming response",
-                    "value": "{\n    \"id\": \"20251029123618471857000cAlJz0Dt\",\n    \"provider\": \"Google\",\n    \"model\": \"google/gemini-2.5-flash-image\",\n    \"object\": \"chat.completion.chunk\",\n    \"created\": 1761712578,\n    \"choices\": [\n        {\n            \"delta\": {\n                \"content\": \"Sure\",\n                \"reasoning\": null,\n                \"role\": \"assistant\"\n            },\n            \"logprobs\": null,\n            \"finish_reason\": null,\n            \"index\": 0\n        }\n    ]\n}\n{\n    \"id\": \"20251029123618471857000cAlJz0Dt\",\n    \"provider\": \"Google\",\n    \"model\": \"google/gemini-2.5-flash-image\",\n    \"object\": \"chat.completion.chunk\",\n    \"created\": 1761712578,\n    \"choices\": [\n        {\n            \"delta\": {\n                \"content\": \", this is a small\",\n                \"reasoning\": null,\n                \"role\": \"assistant\"\n            },\n            \"logprobs\": null,\n            \"finish_reason\": null,\n            \"index\": 0\n        }\n    ]\n}\n{\n    \"id\": \"20251029123618471857000cAlJz0Dt\",\n    \"provider\": \"Google\",\n    \"model\": \"google/gemini-2.5-flash-image\",\n    \"object\": \"chat.completion.chunk\",\n    \"created\": 1761712578,\n    \"choices\": [\n        {\n            \"delta\": {\n                \"content\": \"A girl is\",\n                \"reasoning\": null,\n                \"role\": \"assistant\"\n            },\n            \"logprobs\": null,\n            \"finish_reason\": null,\n            \"index\": 0\n        }\n    ]\n}\n{\n    \"id\": \"20251029123618471857000cAlJz0Dt\",\n    \"provider\": \"Google\",\n    \"model\": \"google/gemini-2.5-flash-image\",\n    \"object\": \"chat.completion.chunk\",\n    \"created\": 1761712578,\n    \"choices\": [\n        {\n            \"delta\": {\n                \"content\": \"\",\n                \"reasoning\": null,\n                \"role\": \"assistant\"\n            },\n            \"logprobs\": null,\n            \"finish_reason\": null,\n            \"index\": 0\n        }\n    ]\n}\n{\n    \"id\": \"20251029123618471857000cAlJz0Dt\",\n    \"provider\": \"Google\",\n    \"model\": \"google/gemini-2.5-flash-image\",\n    \"object\": \"chat.completion.chunk\",\n    \"created\": 1761712578,\n    \"choices\": [\n        {\n            \"delta\": {\n                \"content\": \"on the road\",\n                \"reasoning\": null,\n                \"role\": \"assistant\"\n            },\n            \"logprobs\": null,\n            \"finish_reason\": null,\n            \"index\": 0\n        }\n    ]\n}\n{\n    \"id\": \"20251029123618471857000cAlJz0Dt\",\n    \"provider\": \"Google\",\n    \"model\": \"google/gemini-2.5-flash-image\",\n    \"object\": \"chat.completion.chunk\",\n    \"created\": 1761712578,\n    \"choices\": [\n        {\n            \"delta\": {\n                \"content\": \"running. \",\n                \"reasoning\": null,\n                \"role\": \"assistant\"\n            },\n            \"logprobs\": null,\n            \"finish_reason\": null,\n            \"index\": 0\n        }\n    ]\n}\n{\n    \"id\": \"20251029123618471857000cAlJz0Dt\",\n    \"provider\": \"Google\",\n    \"model\": \"google/gemini-2.5-flash-image\",\n    \"object\": \"chat.completion.chunk\",\n    \"created\": 1761712578,\n    \"choices\": [\n        {\n            \"delta\": {\n                \"content\": \"\",\n                \"reasoning\": null,\n                \"role\": \"assistant\",\n                \"images\": [\n                    {\n                        \"type\": \"image_url\",\n                        \"image_url\": {\n                            \"url\": \"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABO...uQmCC\"\n                        }\n                    }\n                ]\n            },\n            \"logprobs\": null,\n            \"finish_reason\": null,\n            \"index\": 0\n        }\n    ]\n}\n{\n    \"id\": \"20251029123618471857000cAlJz0Dt\",\n    \"provider\": \"Google\",\n    \"model\": \"google/gemini-2.5-flash-image\",\n    \"object\": \"chat.completion.chunk\",\n    \"created\": 1761712578,\n    \"choices\": [\n        {\n            \"delta\": {\n                \"content\": null,\n                \"reasoning\": null\n            },\n            \"logprobs\": null,\n            \"finish_reason\": \"stop\",\n            \"index\": 0\n        }\n    ]\n}\n{\n    \"id\": \"20251029123618471857000cAlJz0Dt\",\n    \"provider\": \"Google\",\n    \"model\": \"google/gemini-2.5-flash-image\",\n    \"object\": \"chat.completion.chunk\",\n    \"created\": 1761712578,\n    \"choices\": [\n        {\n            \"delta\": {\n                \"content\": null,\n                \"reasoning\": null\n            },\n            \"logprobs\": null,\n            \"finish_reason\": null,\n            \"index\": 0\n        }\n    ],\n    \"usage\": {\n        \"prompt_tokens\": 3376,\n        \"completion_tokens\": 1303,\n        \"total_tokens\": 4679\n    }\n}\n[DONE\n]"
-                  },
-                  "3": {
-                    "summary": "Invalid request parameters",
-                    "value": {
-                      "error": {
-                        "message": "The parameter `messages.role` specified in the request are not valid: invalid value: ``, supported values are: `system`, `assistant`, `user`, `tool`. Request id: 021744272965931802bd7fc252857e9b80307f5b7e794cb7f19c1 (request id: 20250410161605607865683UCAWaQJj)",
-                        "type": "BadRequest",
-                        "param": "messages.role",
-                        "code": "InvalidParameter"
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            "headers": {}
+            "$ref": "#/components/responses/GeminiV1BetaStreamGenerateContent200Response"
           },
           "400": {
-            "description": "Invalid parameters",
+            "description": "Bad request; the example was observed when the model was unavailable.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {}
-                }
-              }
-            },
-            "headers": {}
-          }
-        },
-        "security": []
-      }
-    },
-    "/v1/images/generations": {
-      "post": {
-        "summary": "*[Google] NB-1 and NB-Pro Image Generation (Synchronous)",
-        "deprecated": false,
-        "description": "Generate images synchronously with nano banana pro / nano banana 1. Supports text-to-image, image-to-image editing, and multiple reference images.",
-        "operationId": "createGeminiSyncImageGeneration",
-        "tags": [
-          "Image Generation"
-        ],
-        "parameters": [
-          {
-            "name": "Content-Type",
-            "in": "header",
-            "description": "",
-            "required": true,
-            "example": "application/json",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "anyOf": [
-                  {
-                    "$ref": "#/components/schemas/Gemini%20%E5%9B%BE%E7%89%87%E7%94%9F%E6%88%90%E8%AF%B7%E6%B1%82%E4%BD%93-%E5%B8%B8%E8%A7%84",
-                    "description": "Standard Request Body"
-                  },
-                  {
-                    "$ref": "#/components/schemas/Gemini%20%E5%9B%BE%E7%89%87%E7%94%9F%E6%88%90%E8%AF%B7%E6%B1%82%E4%BD%93-Messages",
-                    "description": "Conversation-Based Request Body"
+                  "$ref": "#/components/schemas/GeminiObservedRequestError"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request",
+                    "message": "model \"google/this-model-does-not-exist\" is not available",
+                    "type": "bad_request"
                   }
-                ]
-              },
-              "examples": {
-                "4": {
-                  "value": {
-                    "model": "google/gemini-2.5-flash-image",
-                    "system": "You are a professional image generation expert. You need to generate pictures based on the user's description. Note that you must generate at least one picture.",
-                    "messages": [
-                      {
-                        "text": "This is a background image:"
-                      },
-                      {
-                        "image": "https://**.jpg"
-                      },
-                      {
-                        "text": "You need to help me add elements from the reference image to the original image"
-                      },
-                      {
-                        "text": "Reference Image 1: style image"
-                      },
-                      {
-                        "image": "https://**.png"
-                      },
-                      {
-                        "text": "Reference Image 2: a house"
-                      },
-                      {
-                        "image": "https://**.png"
-                      }
-                    ]
-                  },
-                  "summary": "Conversation-Based Request Body"
-                },
-                "text-to-image": {
-                  "value": {
-                    "model": "google/gemini-2.5-flash-image",
-                    "prompt": "Spectacular mountain scenery shrouded in mist, with subtle clouds"
-                  },
-                  "summary": "Text-to-Image"
-                },
-                "image-editing": {
-                  "value": {
-                    "model": "google/gemini-2.5-flash-image",
-                    "prompt": "Turn the kitten into a figurine with a packaging box beside it and a computer screen behind it displaying a Blender modeling page",
-                    "images": [
-                      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABoAAAAOgCAIAAACSr..."
-                    ]
-                  },
-                  "summary": "Single Image Reference"
-                },
-                "multi-image-reference": {
-                  "value": {
-                    "model": "google/gemini-2.5-flash-image",
-                    "prompt": "The girl in the second image wearing the glasses from the third image and holding the kitten from the first image",
-                    "images": [
-                      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABoAAAAOgCAIAAACSr...",
-                      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABTAAAAUwCAIAAAD7D...",
-                      "data:image/jpg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST..."
-                    ]
-                  },
-                  "summary": "Multiple Image References"
                 }
               }
             }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Gemini%20Chat%20%E5%93%8D%E5%BA%94"
-                }
-              }
-            },
-            "headers": {}
-          },
-          "400": {
-            "description": "Invalid request parameters",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {}
-                }
-              }
-            },
-            "headers": {}
           },
           "401": {
-            "description": "Authentication failed",
+            "description": "Authentication failed; the example was observed for an invalid API key.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {}
+                  "$ref": "#/components/schemas/GeminiObservedAuthenticationError"
+                },
+                "example": {
+                  "code": 40111,
+                  "data": {},
+                  "msg": "invalid API key"
                 }
               }
-            },
-            "headers": {}
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/GenericRateLimitResponse"
           },
           "500": {
-            "description": "Server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {}
-                }
-              }
-            },
-            "headers": {}
+            "$ref": "#/components/responses/GenericServerErrorResponse"
           }
-        },
-        "security": []
+        }
       }
     }
   },
   "webhooks": {},
   "components": {
     "schemas": {
-      "Gemini Chat 请求体": {
-        "type": "object",
-        "required": [
-          "contents"
-        ],
-        "properties": {
-          "contents": {
-            "type": "array",
-            "description": "Conversation contents in chronological order. Each message contains a role and content parts",
-            "items": {
-              "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-Content"
-            },
-            "minItems": 1
-          },
-          "systemInstruction": {
-            "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-Content",
-            "description": "System instruction setting the model's role, behavior guidelines, background knowledge, and more before the conversation"
-          },
-          "generationConfig": {
-            "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-ChatGenerationConfig",
-            "description": "Generation configuration controlling output characteristics (temperature, maximum length, output format, and more)"
-          },
-          "safetySettings": {
-            "type": "array",
-            "description": "Safety settings controlling content filtering strictness. Different thresholds can be set for different categories of harmful content",
-            "items": {
-              "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-ChatSafetySettings"
-            }
-          },
-          "tools": {
-            "type": "array",
-            "description": "Available tools, including function calling, Google Search, and code execution",
-            "items": {
-              "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-ChatTool"
-            }
-          },
-          "toolConfig": {
-            "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-Config",
-            "description": "Tool configuration controlling tool call behavior (such as required calls and allowed functions)"
-          },
-          "cachedContent": {
-            "type": "string",
-            "description": "Name of cached content. Context caching reduces repeated content processing, latency, and cost",
-            "examples": [
-              "cachedContents/abc123"
-            ]
-          }
-        }
-      },
-      "Gemini Chat 请求体-Content": {
+      "GeminiChatRequestContent": {
         "type": "object",
         "required": [
           "parts"
@@ -1982,13 +1373,13 @@
             "type": "array",
             "description": "List of content parts. A message can contain multiple parts (text, images, audio, video, function calls, and more)",
             "items": {
-              "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-Part"
+              "$ref": "#/components/schemas/GeminiChatRequestPart"
             },
             "minItems": 1
           }
         }
       },
-      "Gemini Chat 请求体-Part": {
+      "GeminiChatRequestPart": {
         "type": "object",
         "properties": {
           "text": {
@@ -1996,19 +1387,19 @@
             "description": "Plain text content"
           },
           "inlineData": {
-            "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-InlineData",
+            "$ref": "#/components/schemas/GeminiChatRequestInlineData",
             "description": "Inline data (Base64-encoded image, audio, video, PDF, and more)"
           },
           "fileData": {
-            "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-FileData",
+            "$ref": "#/components/schemas/GeminiChatRequestFileData",
             "description": "File data (reference to a large file uploaded through the File API)"
           },
           "functionCall": {
-            "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-FunctionCall",
+            "$ref": "#/components/schemas/GeminiChatRequestFunctionCall",
             "description": "Function call request (the model requests a function call)"
           },
           "functionResponse": {
-            "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-FunctionResponse",
+            "$ref": "#/components/schemas/GeminiChatRequestFunctionResponse",
             "description": "Function result (the user returns the result of a function)"
           },
           "thought": {
@@ -2016,16 +1407,16 @@
             "description": "Whether this is thinking content (internal reasoning). Appears when thinkingConfig is enabled"
           },
           "executableCode": {
-            "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-PartExecutableCode",
+            "$ref": "#/components/schemas/GeminiChatRequestPartExecutableCode",
             "description": "Executable code generated by the model"
           },
           "codeExecutionResult": {
-            "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-PartCodeExecutionResult",
+            "$ref": "#/components/schemas/GeminiChatRequestPartCodeExecutionResult",
             "description": "Code execution result (output from running code)"
           }
         }
       },
-      "Gemini Chat 请求体-InlineData": {
+      "GeminiChatRequestInlineData": {
         "type": "object",
         "required": [
           "mimeType",
@@ -2068,7 +1459,7 @@
           }
         }
       },
-      "Gemini Chat 请求体-FileData": {
+      "GeminiChatRequestFileData": {
         "type": "object",
         "required": [
           "fileUri"
@@ -2087,7 +1478,7 @@
           }
         }
       },
-      "Gemini Chat 请求体-FunctionCall": {
+      "GeminiChatRequestFunctionCall": {
         "type": "object",
         "required": [
           "name"
@@ -2104,7 +1495,7 @@
           }
         }
       },
-      "Gemini Chat 请求体-FunctionResponse": {
+      "GeminiChatRequestFunctionResponse": {
         "type": "object",
         "required": [
           "name",
@@ -2122,7 +1513,7 @@
           }
         }
       },
-      "Gemini Chat 请求体-PartExecutableCode": {
+      "GeminiChatRequestPartExecutableCode": {
         "type": "object",
         "properties": {
           "language": {
@@ -2141,7 +1532,7 @@
           }
         }
       },
-      "Gemini Chat 请求体-PartCodeExecutionResult": {
+      "GeminiChatRequestPartCodeExecutionResult": {
         "type": "object",
         "properties": {
           "outcome": {
@@ -2162,7 +1553,7 @@
           }
         }
       },
-      "Gemini Chat 请求体-ChatGenerationConfig": {
+      "GeminiChatRequestChatGenerationConfig": {
         "type": "object",
         "properties": {
           "temperature": {
@@ -2274,12 +1665,12 @@
             ]
           },
           "thinkingConfig": {
-            "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-ThinkingConfig",
+            "$ref": "#/components/schemas/GeminiChatRequestThinkingConfig",
             "description": "Thinking configuration. When enabled, the model displays its internal reasoning"
           }
         }
       },
-      "Gemini Chat 请求体-ThinkingConfig": {
+      "GeminiChatRequestThinkingConfig": {
         "type": "object",
         "properties": {
           "includeThoughts": {
@@ -2297,7 +1688,7 @@
           }
         }
       },
-      "Gemini Chat 请求体-ChatSafetySettings": {
+      "GeminiChatRequestChatSafetySettings": {
         "type": "object",
         "required": [
           "category",
@@ -2328,7 +1719,7 @@
           }
         }
       },
-      "Gemini Chat 请求体-ChatTool": {
+      "GeminiChatRequestChatTool": {
         "type": "object",
         "properties": {
           "functionDeclarations": {
@@ -2373,16 +1764,16 @@
           }
         }
       },
-      "Gemini Chat 请求体-Config": {
+      "GeminiChatRequestConfig": {
         "type": "object",
         "properties": {
           "functionCallingConfig": {
-            "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-FunctionCallingConfig",
+            "$ref": "#/components/schemas/GeminiChatRequestFunctionCallingConfig",
             "description": "Function calling configuration"
           }
         }
       },
-      "Gemini Chat 请求体-FunctionCallingConfig": {
+      "GeminiChatRequestFunctionCallingConfig": {
         "type": "object",
         "properties": {
           "mode": {
@@ -2405,31 +1796,31 @@
           }
         }
       },
-      "Gemini Chat 响应": {
+      "GeminiChatResponse": {
         "type": "object",
         "properties": {
           "candidates": {
             "type": "array",
             "description": "List of candidate responses. Usually contains one candidate; candidateCount can generate more",
             "items": {
-              "$ref": "#/components/schemas/Gemini%20Chat%20%E5%93%8D%E5%BA%94-Candidate"
+              "$ref": "#/components/schemas/GeminiChatResponseCandidate"
             }
           },
           "promptFeedback": {
-            "$ref": "#/components/schemas/Gemini%20Chat%20%E5%93%8D%E5%BA%94-PromptFeedback",
+            "$ref": "#/components/schemas/GeminiChatResponsePromptFeedback",
             "description": "Prompt feedback. Explains why input was blocked by a safety filter"
           },
           "usageMetadata": {
-            "$ref": "#/components/schemas/Gemini%20Chat%20%E5%93%8D%E5%BA%94-UsageMetadata",
+            "$ref": "#/components/schemas/GeminiChatResponseUsageMetadata",
             "description": "Token usage statistics"
           }
         }
       },
-      "Gemini Chat 响应-Candidate": {
+      "GeminiChatResponseCandidate": {
         "type": "object",
         "properties": {
           "content": {
-            "$ref": "#/components/schemas/Gemini%20Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-Content",
+            "$ref": "#/components/schemas/GeminiChatRequestContent",
             "description": "Generated content"
           },
           "finishReason": {
@@ -2452,12 +1843,12 @@
             "type": "array",
             "description": "Safety ratings showing the probability of different categories of harmful content",
             "items": {
-              "$ref": "#/components/schemas/Gemini%20Chat%20%E5%93%8D%E5%BA%94-SafetyRating"
+              "$ref": "#/components/schemas/GeminiChatResponseSafetyRating"
             }
           }
         }
       },
-      "Gemini Chat 响应-SafetyRating": {
+      "GeminiChatResponseSafetyRating": {
         "type": "object",
         "properties": {
           "category": {
@@ -2476,7 +1867,7 @@
           }
         }
       },
-      "Gemini Chat 响应-PromptFeedback": {
+      "GeminiChatResponsePromptFeedback": {
         "type": "object",
         "properties": {
           "blockReason": {
@@ -2492,12 +1883,12 @@
             "type": "array",
             "description": "Safety ratings for the input",
             "items": {
-              "$ref": "#/components/schemas/Gemini%20Chat%20%E5%93%8D%E5%BA%94-SafetyRating"
+              "$ref": "#/components/schemas/GeminiChatResponseSafetyRating"
             }
           }
         }
       },
-      "Gemini Chat 响应-UsageMetadata": {
+      "GeminiChatResponseUsageMetadata": {
         "type": "object",
         "properties": {
           "promptTokenCount": {
@@ -2522,725 +1913,290 @@
           }
         }
       },
-      "GeminiError": {
+      "GeminiSseStream": {
+        "type": "string",
+        "description": "Streaming response encoded as data: events. Each event contains a JSON GenerateContentResponse; the final event can contain finishReason and usageMetadata."
+      },
+      "GeminiObservedRequestError": {
+        "type": "object",
+        "description": "Error envelope observed for invalid requests; other error shapes may occur.",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "GeminiObservedAuthenticationError": {
+        "type": "object",
+        "description": "Authentication errors have been observed both with an error object and with top-level code, data and msg.",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "data": {
+            "type": "object"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "GenericApiError": {
         "type": "object",
         "properties": {
           "error": {
             "type": "object",
             "properties": {
               "code": {
-                "type": "integer",
-                "description": "HTTP error code"
+                "type": [
+                  "string",
+                  "integer"
+                ]
               },
               "message": {
-                "type": "string",
-                "description": "Detailed error message"
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
               },
               "status": {
-                "type": "string",
-                "description": "Error status code",
-                "enum": [
-                  "INVALID_ARGUMENT",
-                  "UNAUTHENTICATED",
-                  "PERMISSION_DENIED",
-                  "NOT_FOUND",
-                  "RESOURCE_EXHAUSTED",
-                  "INTERNAL",
-                  "UNAVAILABLE"
-                ]
+                "type": "string"
               }
             }
-          }
-        }
-      },
-      "Gemini 图片生成请求体-Messages": {
-        "type": "object",
-        "required": [
-          "model",
-          "messages"
-        ],
-        "properties": {
-          "model": {
-            "type": "string",
-            "description": "Model name",
-            "enum": [
-              "google/gemini-3-pro-image-preview",
-              "google/gemini-2.5-flash-image"
-            ]
-          },
-          "system": {
-            "type": "string",
-            "description": "System prompt"
-          },
-          "messages": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "text": {
-                  "type": "string",
-                  "description": "Text"
-                },
-                "image": {
-                  "type": "string",
-                  "description": "Image URL"
-                }
-              }
-            },
-            "description": "Build the request body from a multi-turn conversation"
-          },
-          "aspect_ratio": {
-            "type": "string",
-            "enum": [
-              "1:1",
-              "3:2",
-              "2:3",
-              "3:4",
-              "4:3",
-              "4:5",
-              "5:4",
-              "9:16",
-              "16:9",
-              "21:9"
-            ],
-            "description": "Generated image aspect ratio, supported by stable models"
-          },
-          "response_modalities": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "[\"IMAGE\"] or [\"TEXT\", \"IMAGE\"] (preview models only support [\"TEXT\", \"IMAGE\"])"
-          },
-          "size": {
-            "type": "string",
-            "enum": [
-              "1K",
-              "2K",
-              "4K"
-            ],
-            "description": "Parameter exclusive to gemini-3-pro-image-preview"
-          }
-        }
-      },
-      "OpenAI-Chat 请求体": {
-        "type": "object",
-        "properties": {
-          "model": {
-            "type": "string",
-            "description": "Model ID used for the request."
-          },
-          "messages": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/OpenAI-Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-Message"
-            },
-            "description": "List of conversation messages."
-          },
-          "prompt": {
-            "type": "string",
-            "description": "Prompt description."
-          },
-          "stream": {
-            "type": "boolean",
-            "description": "Whether to use streaming.",
-            "default": false
-          },
-          "online_search": {
-            "type": "boolean",
-            "description": "Whether to enable web search.",
-            "default": false
-          },
-          "stream_options": {
-            "$ref": "#/components/schemas/OpenAI-Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-%20StreamOptions",
-            "description": "Streaming options, effective only when stream is true."
-          },
-          "max_tokens": {
-            "type": "integer",
-            "description": "Maximum completion tokens the model can generate per request."
-          },
-          "max_completion_tokens": {
-            "type": "integer",
-            "description": "Maximum completion tokens the model can generate per request."
-          },
-          "temperature": {
-            "type": "number",
-            "description": "Sampling temperature controlling the diversity of generated text.\nHigher values, such as 0.8, produce more random output; lower values, such as 0.2, produce more focused and deterministic output.",
-            "minimum": 0,
-            "maximum": 2,
-            "exclusiveMaximum": true
-          },
-          "top_p": {
-            "type": "number",
-            "description": "Nucleus sampling probability threshold controlling generated text diversity.\nHigher top_p values produce more diverse text; lower values produce more deterministic text.\nSince both temperature and top_p control text diversity, it is recommended to set only one.",
-            "minimum": 0,
-            "maximum": 1,
-            "exclusiveMaximum": true
-          },
-          "top_k": {
-            "type": "integer",
-            "description": "Top-k sampling parameter"
-          },
-          "stop": {
-            "oneOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              }
-            ],
-            "description": "Generation stops when the model encounters a string specified by stop; the string itself is not output."
-          },
-          "n": {
-            "type": "integer",
-            "description": "Number of responses to generate. Set a larger n for multiple responses, such as creative writing or advertising copy.\nCurrently supported only by qwen-plus and doubao-pro, and fixed at 1 when tools is supplied.\nA larger n does not increase input token usage but increases output token usage.",
-            "minimum": 1,
-            "maximum": 4
-          },
-          "input": {
-            "oneOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              }
-            ],
-            "description": "Input content"
-          },
-          "instruction": {
-            "type": "string",
-            "description": "Instruction for edits"
-          },
-          "size": {
-            "type": "string",
-            "enum": [
-              "256x256",
-              "512x512",
-              "1024x1024"
-            ],
-            "description": "Image generation size"
-          },
-          "functions": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/OpenAI-Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-Function"
-            },
-            "description": "List of available functions"
-          },
-          "frequency_penalty": {
-            "type": "number",
-            "minimum": -2,
-            "maximum": 2,
-            "description": "Frequency penalty. Positive values penalize tokens based on their frequency in the text, reducing verbatim repetition."
-          },
-          "presence_penalty": {
-            "type": "number",
-            "minimum": -2,
-            "maximum": 2,
-            "description": "Presence penalty. Positive values penalize tokens based on whether they have already appeared, increasing the likelihood of new topics."
-          },
-          "response_format": {
-            "$ref": "#/components/schemas/OpenAI-Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-ResponseFormat",
-            "description": "Response format specification"
-          },
-          "seed": {
-            "type": "integer",
-            "description": "Setting seed makes text generation more deterministic and is commonly used for consistent results.\nUsing the same seed for each call while keeping other parameters unchanged makes the model return the same result where possible."
-          },
-          "tools": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/OpenAI-Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-ToolCall"
-            },
-            "description": "List of tools the model can call."
-          },
-          "tool_choice": {
-            "type": "string",
-            "description": "Tool selection preference"
-          },
-          "user": {
-            "type": "string",
-            "description": "User identifier for tracking"
-          },
-          "logprobs": {
-            "type": "boolean",
-            "description": "Whether to return log probabilities of output tokens. If true, returns the log probability of each output token in message content. Supported by some models only."
-          },
-          "top_logprobs": {
-            "type": "integer",
-            "description": "An integer N from 0 to 20 specifying the top N tokens and their log probabilities at each output position. logprobs must be true when this is specified."
-          },
-          "dimensions": {
-            "type": "integer",
-            "description": "Embedding dimensions"
-          },
-          "audio": {
-            "type": "object",
-            "properties": {
-              "data": {
-                "type": "string",
-                "description": "Base64 encoded audio data"
-              },
-              "format": {
-                "type": "string",
-                "description": "Audio format (e.g. mp3, wav)"
-              }
-            }
-          },
-          "logit_bias": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "integer"
-            },
-            "description": "Adjust the probability of specified tokens to align output with preferences. logit_bias accepts a map of token IDs (obtained via tokenization) to bias values in [-100, 100].\n-1 decreases the likelihood of selection and 1 increases it; -100 completely excludes the token and 100 makes it the only selectable token. Effects may vary by model.",
-            "properties": {}
-          },
-          "echo": {
-            "type": "boolean",
-            "description": "Include the prompt in the output (DeepSeek FIM completion)."
-          },
-          "suffix": {
-            "type": "string",
-            "description": "Specify the suffix for the completion (DeepSeek FIM completion)."
-          },
-          "auto_route": {
-            "type": "boolean",
-            "default": true,
-            "description": "Whether to route model providers automatically."
-          },
-          "supplier": {
-            "type": "string",
-            "description": "Specify a model provider. Effective only when `auto_route=false`.",
-            "enum": [
-              "DeepSeek",
-              "Bytedance",
-              "OpenRouter",
-              "Ali"
-            ]
-          }
-        },
-        "required": [
-          "model"
-        ]
-      },
-      "OpenAI-Chat 请求体-Message": {
-        "type": "object",
-        "properties": {
-          "role": {
-            "type": "string",
-            "enum": [
-              "system",
-              "user",
-              "assistant",
-              "tool"
-            ],
-            "description": "Message role."
-          },
-          "content": {
-            "anyOf": [
-              {
-                "type": "string",
-                "description": "DeepSeek models only support string content"
-              },
-              {
-                "description": "Text content",
-                "type": "object",
-                "properties": {}
-              },
-              {
-                "description": "Image content",
-                "type": "object",
-                "properties": {}
-              },
-              {
-                "description": "File content",
-                "type": "object",
-                "properties": {}
-              },
-              {
-                "type": "object",
-                "properties": {},
-                "description": "Video content"
-              }
-            ],
-            "description": "Message content."
-          },
-          "name": {
-            "type": "string",
-            "description": "Information to help the model distinguish participants with the same role."
-          },
-          "tool_calls": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/OpenAI-Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-ToolCall"
-            },
-            "description": "Tool calls generated by the model."
-          },
-          "tool_call_id": {
-            "type": "string",
-            "description": "ID of the tool call this message responds to; required when role is tool."
-          }
-        },
-        "required": [
-          "role",
-          "content"
-        ],
-        "description": "Conversation message."
-      },
-      "Gemini 图片生成请求体-常规": {
-        "type": "object",
-        "required": [
-          "model",
-          "prompt"
-        ],
-        "properties": {
-          "model": {
-            "type": "string",
-            "description": "Model name",
-            "enum": [
-              "google/gemini-2.5-flash-image",
-              "google/gemini-3-pro-image-preview"
-            ]
-          },
-          "prompt": {
-            "type": "string",
-            "description": "Positive prompt describing desired elements and visual characteristics in the generated image"
-          },
-          "images": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Array of reference image URLs; supports Base64 encoding"
-          },
-          "aspect_ratio": {
-            "type": "string",
-            "enum": [
-              "1:1",
-              "3:2",
-              "2:3",
-              "3:4",
-              "4:3",
-              "4:5",
-              "5:4",
-              "9:16",
-              "16:9",
-              "21:9"
-            ],
-            "description": "Generated image aspect ratio, supported by stable models"
-          },
-          "response_modalities": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "[\"IMAGE\"] or [\"TEXT\", \"IMAGE\"] (preview models only support [\"TEXT\", \"IMAGE\"] )"
-          },
-          "size": {
-            "type": "string",
-            "enum": [
-              "1K",
-              "2K",
-              "4K"
-            ],
-            "description": "Parameter exclusive to gemini-3-pro-image-preview"
-          }
-        }
-      },
-      "OpenAI-Chat 请求体- StreamOptions": {
-        "type": "object",
-        "properties": {
-          "include_usage": {
-            "type": "boolean",
-            "description": "Whether to include token usage in the response"
-          }
-        },
-        "description": "Streaming options"
-      },
-      "OpenAI-Chat 请求体-Function": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "description": "Function name"
-          },
-          "description": {
-            "type": "string",
-            "description": "Function description"
-          },
-          "parameters": {
-            "type": "object",
-            "description": "Function parameters schema",
-            "properties": {}
-          }
-        },
-        "required": [
-          "name"
-        ]
-      },
-      "OpenAI-Chat 请求体-ToolCall": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "Current tool call ID."
-          },
-          "type": {
-            "type": "string",
-            "description": "Tool type; currently only function is supported."
-          },
-          "function": {
-            "$ref": "#/components/schemas/OpenAI-Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-Function",
-            "description": "Function the model needs to call."
-          }
-        },
-        "required": [
-          "id",
-          "type",
-          "function"
-        ]
-      },
-      "OpenAI-Chat 请求体-ResponseFormat": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Response format type",
-            "enum": [
-              "json_schema",
-              "json_object"
-            ]
-          },
-          "json_schema": {
-            "$ref": "#/components/schemas/OpenAI-Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-%20FormatJsonSchema",
-            "description": "JSON schema specification"
-          }
-        },
-        "required": [
-          "type"
-        ]
-      },
-      "OpenAI-Chat 请求体- FormatJsonSchema": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "description": "Schema name"
-          },
-          "description": {
-            "type": "string",
-            "description": "Schema description"
-          },
-          "schema": {
-            "type": "object",
-            "description": "JSON schema definition",
-            "properties": {}
-          },
-          "strict": {
-            "type": "boolean",
-            "description": "Whether to enforce strict schema validation"
-          }
-        },
-        "required": [
-          "name"
-        ]
-      },
-      "OpenAI Chat 响应体": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "Response ID"
-          },
-          "provider": {
-            "type": "string",
-            "description": "Provider name"
-          },
-          "model": {
-            "type": "string",
-            "description": "Model name requested by the user"
-          },
-          "object": {
-            "type": "string",
-            "description": "Object type"
-          },
-          "created": {
-            "type": "integer",
-            "description": "Creation timestamp"
-          },
-          "choices": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/OpenAI%20Chat%E5%93%8D%E5%BA%94%E4%BD%93-Choice"
-            },
-            "description": "Returned message"
-          },
-          "usage": {
-            "$ref": "#/components/schemas/OpenAI%20Chat%20%E5%93%8D%E5%BA%94-%20Usage",
-            "description": "Usage"
-          }
-        },
-        "required": [
-          "id",
-          "provider",
-          "model",
-          "object",
-          "created",
-          "choices"
-        ]
-      },
-      "OpenAI Chat响应体-Choice": {
-        "type": "object",
-        "properties": {
-          "message": {
-            "description": "Generated text",
-            "type": "object",
-            "properties": {
-              "role": {
-                "type": "string",
-                "enum": [
-                  "system",
-                  "user",
-                  "assistant",
-                  "tool"
-                ],
-                "description": "Message role."
-              },
-              "content": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "description": "DeepSeek models only support string content"
-                  },
-                  {
-                    "description": "Text content",
-                    "type": "object",
-                    "properties": {}
-                  },
-                  {
-                    "description": "Image content",
-                    "type": "object",
-                    "properties": {}
-                  },
-                  {
-                    "description": "File content",
-                    "type": "object",
-                    "properties": {}
-                  }
-                ],
-                "description": "Message content."
-              },
-              "name": {
-                "type": "string",
-                "description": "Information to help the model distinguish participants with the same role."
-              },
-              "tool_calls": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/OpenAI-Chat%20%E8%AF%B7%E6%B1%82%E4%BD%93-ToolCall"
-                },
-                "description": "Tool calls generated by the model."
-              },
-              "tool_call_id": {
-                "type": "string",
-                "description": "ID of the tool call this message responds to; required when role is tool."
-              },
-              "images": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "type": {
-                      "type": "string",
-                      "description": "image_url"
-                    },
-                    "image_url": {
-                      "type": "object",
-                      "properties": {
-                        "url": {
-                          "type": "string",
-                          "description": "Base64 image"
-                        }
-                      },
-                      "required": [
-                        "url"
-                      ]
-                    },
-                    "index": {
-                      "type": "integer",
-                      "description": "Index"
-                    }
-                  },
-                  "required": [
-                    "type",
-                    "image_url"
-                  ]
-                },
-                "description": "Image generation result"
-              }
-            },
-            "required": [
-              "role",
-              "content"
-            ]
-          },
-          "index": {
-            "type": "integer",
-            "description": "Choice index"
-          },
-          "finish_reason": {
-            "type": "string",
-            "description": "Finish reason"
-          }
-        }
-      },
-      "OpenAI Chat 响应- Usage": {
-        "type": "object",
-        "properties": {
-          "prompt_tokens": {
-            "type": "integer",
-            "description": "Prompt token count"
-          },
-          "completion_tokens": {
-            "type": "integer",
-            "description": "Completion token count"
-          },
-          "total_tokens": {
-            "type": "integer",
-            "description": "Total token count"
           }
         }
       }
     },
-    "responses": {},
-    "securitySchemes": {
-      "ApiKeyQuery": {
-        "type": "apiKey",
-        "in": "query",
-        "name": "key",
-        "description": "Google AI Studio API Key (authentication method 1), passed as a query parameter. Obtain it from https://aistudio.google.com/apikey"
+    "responses": {
+      "GeminiV1GenerateContent200Response": {
+        "description": "Successful response - returns generated content",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GeminiChatResponse"
+            },
+            "example": {
+              "candidates": [
+                {
+                  "content": {
+                    "parts": [
+                      {
+                        "text": "Hello! I am Gemini, a large language model developed by Google. I can help with conversations, answering questions, analyzing images and videos, writing code, and more. How can I help you?"
+                      }
+                    ],
+                    "role": "model"
+                  },
+                  "finishReason": "STOP",
+                  "index": 0,
+                  "safetyRatings": [
+                    {
+                      "category": "HARM_CATEGORY_SEXUALLY_EXPLICIT",
+                      "probability": "NEGLIGIBLE"
+                    },
+                    {
+                      "category": "HARM_CATEGORY_HATE_SPEECH",
+                      "probability": "NEGLIGIBLE"
+                    },
+                    {
+                      "category": "HARM_CATEGORY_HARASSMENT",
+                      "probability": "NEGLIGIBLE"
+                    },
+                    {
+                      "category": "HARM_CATEGORY_DANGEROUS_CONTENT",
+                      "probability": "NEGLIGIBLE"
+                    }
+                  ]
+                }
+              ],
+              "usageMetadata": {
+                "promptTokenCount": 8,
+                "candidatesTokenCount": 45,
+                "totalTokenCount": 53
+              }
+            }
+          }
+        },
+        "headers": {}
       },
-      "ApiKeyHeader": {
-        "type": "apiKey",
-        "in": "header",
-        "name": "x-goog-api-key",
-        "description": "Google AI Studio API Key (authentication method 2), passed in a header. This method is recommended for greater security"
+      "GeminiV1GenerateContent400Response": {
+        "description": "Bad request. Examples are observed for specific invalid requests; other error formats may occur.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GeminiObservedRequestError"
+            },
+            "examples": {
+              "unavailable_model": {
+                "summary": "Model unavailable",
+                "value": {
+                  "error": {
+                    "code": "invalid_request",
+                    "message": "model \"google/this-model-does-not-exist\" is not available",
+                    "type": "bad_request"
+                  }
+                }
+              },
+              "missing_contents": {
+                "summary": "Missing contents (observed on v1 generateContent)",
+                "value": {
+                  "error": {
+                    "type": "",
+                    "code": "invalid_request",
+                    "message": "request validation failed: field contents is required"
+                  }
+                }
+              },
+              "invalid_json": {
+                "summary": "Invalid JSON (observed on v1 generateContent)",
+                "value": {
+                  "error": {
+                    "code": "invalid_json",
+                    "message": "invalid JSON format",
+                    "type": "invalid_request_error"
+                  }
+                }
+              },
+              "invalid_temperature": {
+                "summary": "Temperature out of range (observed on v1 generateContent)",
+                "value": {
+                  "error": {
+                    "message": "Unable to submit request because it has a temperature value of 99 but the supported range is from 0 (inclusive) to 2.0001 (exclusive). Update the value and try again.",
+                    "type": "openai_error",
+                    "code": "INVALID_ARGUMENT"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "GeminiV1GenerateContent401Response": {
+        "description": "Authentication failed. The examples represent observed invalid-key and missing-authorization cases.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GeminiObservedAuthenticationError"
+            },
+            "examples": {
+              "invalid_key": {
+                "value": {
+                  "code": 40111,
+                  "data": {},
+                  "msg": "invalid API key"
+                }
+              },
+              "missing_authorization": {
+                "value": {
+                  "error": {
+                    "code": "invalid_api_key",
+                    "message": "missing or invalid Authorization header",
+                    "type": "authentication_error"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "GeminiV1StreamGenerateContent200Response": {
+        "description": "Returns a Server-Sent Events stream (Content-Type: text/event-stream). Observed requests using alt=json and alt=sse returned SSE.",
+        "content": {
+          "text/event-stream": {
+            "schema": {
+              "$ref": "#/components/schemas/GeminiSseStream"
+            },
+            "example": "data: {\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hello! How can I help you today?\"}]}}],\"modelVersion\":\"gemini-3.5-flash-lite\"}\n\ndata: {\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":1,\"candidatesTokenCount\":9,\"totalTokenCount\":10}}\n\n"
+          }
+        },
+        "headers": {}
+      },
+      "GeminiV1BetaGenerateContent200Response": {
+        "description": "Successful response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GeminiChatResponse"
+            }
+          }
+        },
+        "headers": {}
+      },
+      "GeminiV1BetaStreamGenerateContent200Response": {
+        "description": "Returns a Server-Sent Events stream (Content-Type: text/event-stream). Observed requests using alt=json and alt=sse returned SSE.",
+        "content": {
+          "text/event-stream": {
+            "schema": {
+              "$ref": "#/components/schemas/GeminiSseStream"
+            },
+            "example": "data: {\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hello! How can I help you today?\"}]}}],\"modelVersion\":\"gemini-3.5-flash-lite\"}\n\ndata: {\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":1,\"candidatesTokenCount\":9,\"totalTokenCount\":10}}\n\n"
+          }
+        },
+        "headers": {}
+      },
+      "GenericRateLimitResponse": {
+        "description": "Too many requests.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GenericApiError"
+            }
+          }
+        }
+      },
+      "GenericServerErrorResponse": {
+        "description": "Internal server error.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GenericApiError"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "API Key",
+        "description": "Use the CogFoundry API Key as a Bearer Token."
       }
     }
   },
   "servers": [
     {
-      "url": "https://router.cogfoundry.ai/api/v1",
+      "url": "https://router.cogfoundry.ai/api",
       "description": "CogFoundry Router"
     }
   ],
-  "security": []
+  "security": [
+    {
+      "BearerAuth": []
+    }
+  ]
 }
