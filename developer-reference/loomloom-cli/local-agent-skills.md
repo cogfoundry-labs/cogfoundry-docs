@@ -34,7 +34,7 @@ loomcog skill install template-spec <template-id> <version-id> \
   --output json
 ```
 
-The dry run returns the generated `skillName`, source binding, input fields, warnings, and whether the destination is installable. When an input field includes `enumValues`, present the allowed choices before installation. Generated names use the `loomloom-` prefix, and the final directory basename must match `skillName`.
+The dry run returns the generated `skillName`, source binding, input fields, warnings, and whether the destination is installable. When an input field includes `enumValues`, present the allowed choices before installation. Generated names use the `loomcog-` prefix, and the final directory basename must match `skillName`.
 
 After reviewing the exact destination and files, obtain explicit confirmation and repeat the same command without `--dry-run`.
 

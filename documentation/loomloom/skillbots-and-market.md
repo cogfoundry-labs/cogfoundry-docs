@@ -72,7 +72,7 @@ loomcog skill install market <listing-id> \
 
 The generated local Skill is a usage wrapper. It records the public inputs and safe LoomCog flow; it does not copy hidden server-side logic, credentials, or model settings. Installation does not quote or execute the SkillBot, and each future run still requires a current quote and explicit confirmation.
 
-Generated Skill names use the `loomloom-` prefix, and the output-directory name must match the Skill name returned by the dry run.
+Generated Skill names use the `loomcog-` prefix, and the output-directory name must match the Skill name returned by the dry run.
 
 ## Usage and earnings
 

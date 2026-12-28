@@ -8,7 +8,7 @@ The public documentation follows the LoomCog compiler and execution lifecycle.
 
 ```text
 CogFoundry
-└── loomloom
+└── LoomCog
     ├── loomcog CLI
     ├── SkillCompiler
     ├── Reusable AI work IR (TemplateSpec)
