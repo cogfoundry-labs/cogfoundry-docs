@@ -1,0 +1,235 @@
+---
+title: "Dify "
+---
+
+> Use one API key to call language models such as GPT, Claude, Gemini, and DeepSeek — plus image, video, audio, and 3D generation models — from Dify. All models draw from a single CogFoundry account balance and are billed by usage. 
+
+<table>
+  <colgroup>
+    <col width="133" />
+    <col width="625" />
+  </colgroup>
+  <thead>
+    <tr>
+      <th>**Item**</th>
+      <th>**Info**</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Category</td>
+      <td>Tool Integrations / Model Providers</td>
+    </tr>
+    <tr>
+      <td>Platforms</td>
+      <td>Dify Cloud and self-hosted Dify</td>
+    </tr>
+    <tr>
+      <td>Plugin name</td>
+      <td>[CogFoundry AI Gateway](https://marketplace.dify.ai/plugin/cogfoundry/cogfoundry) (plugin ID: `cogfoundry/cogfoundry`)</td>
+    </tr>
+    <tr>
+      <td>Plugin version</td>
+      <td>0.0.1 (released 2026-12-21, Marketplace status: active)</td>
+    </tr>
+    <tr>
+      <td>Gateway base URL</td>
+      <td>`https://router.cogfoundry.ai/api/v1`</td>
+    </tr>
+    <tr>
+      <td>Source repository</td>
+      <td>[https://github.com/cogfoundry-labs/dify-plugin](https://github.com/cogfoundry-labs/dify-plugin)</td>
+    </tr>
+    <tr>
+      <td>Last updated</td>
+      <td>2026-12-29</td>
+    </tr>
+  </tbody>
+</table>
+
+---
+
+## 1. Overview
+
+CogFoundry is an AI execution gateway: one gateway, one API key, one shared balance, routing to models from multiple vendors. Queuing and rate-limit scheduling are handled gateway-side.
+
+You connect from Dify through the official plugin: pick CogFoundry models straight from the model dropdown (chat plus image / video / audio / 3D generation models) — all you configure is an API key.
+
+## 2. Prerequisites
+
+1. **CogFoundry account**: [https://console.cogfoundry.ai/signup](https://console.cogfoundry.ai/signup)
+2. **API key**: Console → API Keys ([https://console.cogfoundry.ai/api-keys](https://console.cogfoundry.ai/api-keys)) → New Key → copy it
+3. **Account balance**: Console → Credits ([https://console.cogfoundry.ai/credits](https://console.cogfoundry.ai/credits). Top-ups start from USD 1; pay-as-you-go
+4. **Dify version** — Dify 1.0.0 or later to install the plugin. Multimedia models (image / video / audio / 3D) require Dify 1.15.0 or later.
+5. **Workspace permission** — you need to be a workspace owner or admin, or hold a role that can install plugins and manage model providers. A regular member cannot complete steps 3 and 4.
+6. **Network** — the Dify instance (or its plugin daemon) must be able to reach `router.cogfoundry.ai` on port 443.
+
+## 3. Install the plugin
+
+1. Open your Dify workspace and go to [Integrations](https://cloud.dify.ai/integrations/model-provider) in the left sidebar.
+2. On the **Model Providers** page, click **Install Model Provider** and search for **CogFoundry**.
+   ![20261221 143117](/images/20261221-143117.png "20261221 143117")
+3. Click **Install**. Once installed, CogFoundry appears in the Model Providers list (version 0.0.1, with an LLM tag). Before configuration it shows as "Configure / API key required".
+
+Marketplace page: [https://marketplace.dify.ai/plugins/cogfoundry/cogfoundry](https://marketplace.dify.ai/plugins/cogfoundry/cogfoundry)
+
+**Installing without Marketplace access (self-hosted).** If your Dify instance cannot install plugins from the Marketplace, build the package on a machine that has internet access and upload the file to Dify. Two separate network requirements are involved:
+
+- **The build machine** needs internet access — the commands below clone from GitHub and install from PyPI.
+- **The Dify instance** still needs outbound HTTPS (port 443) to `router.cogfoundry.ai` to call models (see section 2). Being unable to reach the Marketplace does not mean the instance has no outbound access at all.
+
+Build the package from a clone of the source repository:
+
+```Bash
+# run on a machine with internet access; requires Python 3.12 and the Dify plugin CLI
+git clone https://github.com/cogfoundry-labs/dify-plugin
+cd dify-plugin
+python -m pip install -r requirements.txt
+dify plugin package . -o ../cogfoundry-0.0.1.difypkg
+```
+
+Then in Dify use **Install integration** (top-right of the Integrations page) → under **INSTALL FROM** choose **Local Package File** and upload the `.difypkg`. If that option is missing, the instance has `plugin_installation_permission.restrict_to_marketplace_only` set to `true`; an admin has to turn it off.
+
+## 4. Configure the API key
+
+1. Click **Add API Key** on the right side of the CogFoundry card.
+2. In the "API Key Authorization" dialog, fill in:
+
+![Image](/images/image.png "Image")
+
+| **Field** | **Description** | **Example / default** |
+| :-- | :-- | :-- |
+| Credential name | Only used to distinguish multiple keys; any name works | `test` |
+| API Key \* (required) | The key copied from the CogFoundry console; Dify stores it encrypted with PKCS1_OAEP | `cf-...` (do not share) |
+| Validation model (incurs a small charge) | Optional. On save, the plugin sends a real model request to verify the key; if left empty, `deepseek/deepseek-v4-flash` is used | Leave empty |
+
+Click **Save**. Once validation succeeds, every member of the workspace can call these models from their apps.
+
+> Why it costs money: key validation is not a free lookup — it is an actual inference call (`deepseek/deepseek-v4-flash` by default). That is why the dialog is labeled "incurs a small charge".
+
+## 5. Add models (optional)
+
+After saving the key, click **Add Model** under the CogFoundry card:
+
+- **Built-in models**: just tick them from the preset list (each comes with its context length, parameter rules, and reference pricing).
+- **Custom model**: enter the full model ID manually (format `provider/model-name`, must be an exact ID from the CogFoundry model catalog), and optionally set:
+
+| **Field** | **What it does** | **Default** |
+| :-- | :-- | :-- |
+| Model ID | The exact ID, e.g. `deepseek/deepseek-v4-flash`, `openai/gpt-5.6-luna` | — |
+| Model Type | A dropdown that offers only **LLM**, already selected. The plugin registers LLM as its only type, so Embedding / Rerank / TTS / STT not being offered is expected. | LLM |
+| Authorization Name | Only used to tell multiple keys apart — any name will do | — |
+| API Key (required) | The key used by this model entry | — |
+| Context window (tokens) (required) | The model's context window, a positive integer | pre-filled 4096 — you must replace it |
+| Maximum output tokens (required) | Maximum output tokens for one reply, a positive integer | pre-filled 4096 — you must replace it |
+| Vision | Whether the model accepts image input | Disabled |
+| Tool calling | Disabled (`no_call`) / Enabled (`tool_call`) | Disabled (`no_call`) |
+
+Then click **Add** to save the model.
+
+**Things to know**
+
+- **You must replace the pre-filled 4096.** Both numeric fields are pre-filled with 4096; saving them as-is truncates long-context models. Take the real values from the live catalog: [https://router.cogfoundry.ai/api/v1/models](https://router.cogfoundry.ai/api/v1/models) (look at `context_window` and `max_tokens`).
+- **Tool calling is off by default.** If this model is going to be used in an Agent or tool node, set it to `tool_call` — otherwise the Agent cannot call tools.
+- **Saving a custom model also costs a small amount:** the plugin sends another `ping` with your key and that model, and the charge lands on that model.
+- **Do not construct model IDs yourself.** Most look like `provider/model-name`, but a few newer IDs have no vendor prefix (e.g. `agnes-3.0-flash`) — copy them from the catalog.
+- **Multimedia models must be built-in ones.** A custom entry always goes through the chat endpoint; putting a multimedia model ID there returns an error. A multimedia model that exists in the live catalog but is not yet packaged with the plugin cannot be used at all — wait for a plugin update.
+
+## 6. Calling image / video / audio / 3D models
+
+Each multimedia call submits a generation task (`POST /api/v1/tasks/generations`) and the node waits for the result.
+
+1. Create a **Workflow** and add an **LLM node that supports model polling**.
+2. In the node, pick a CogFoundry multimedia model (built-in models only).
+3. Put the content in the **last USER message**.
+
+**How to write that message**
+
+Most models take a plain-text prompt, e.g. `A blue sailboat at sunrise`. As of plugin 0.0.1, 25 of the 35 built-in multimedia models accept plain text; the other 10 always need a JSON object.
+
+- When the model needs extra parameters (size, duration, first/last frame, reference images, …), write a JSON object whose fields come from that model's `input_schema`: [https://router.cogfoundry.ai/api/v1/models/multimodal](https://router.cogfoundry.ai/api/v1/models/multimodal)
+- Not sure which applies? Start with plain text. If the node returns `This model requires a JSON object matching its CogFoundry task parameters.`, rewrite the message as JSON following the model's `input_schema`.
+- **A prompt cannot start with** `{ `**or** `[` — the plugin strips surrounding whitespace and then parses anything starting with those characters as task JSON. If a prompt genuinely needs to begin with them, send it as a JSON object instead (e.g. `{"prompt": "{...}"}`), or reword the opening characters. Leading spaces do not help: they are stripped before the check.
+- Media inputs must be URLs inside the JSON — do not attach files to the message.
+- Do not include `api_key`, `authorization`, `callback_url` or `webhook_url`; `model` is filled in by the plugin.
+
+**Examples**
+
+`bytedance/doubao-seedance-2-0` — structured content:
+
+```JSON
+{"content": [{"type": "text", "text": "A blue sailboat at sunrise"}]}
+```
+
+`ali/wan3.0-video` — this one also accepts plain text; `parameters` is where resolution, duration and ratio go:
+
+```JSON
+{"input": {"prompt": "A blue sailboat at sunrise"}, "parameters": {"resolution": "1080P", "duration": 5}}
+```
+
+`openai/whisper` — transcription. Both `file` and `chunking_strategy` are required; it returns the transcript as text:
+
+```JSON
+{"file": "https://example.com/audio.mp3", "chunking_strategy": "auto"}
+```
+
+**Result:** the node returns text plus a URL for each generated file.
+
+> **Polling and timeouts.** Polling runs every 10 seconds for up to about 30 minutes. That window belongs to the Dify node, not to CogFoundry — a task is not expired just because the node gave up. If the node times out, check the task status in CogFoundry before retrying. Resubmitting charges you a second time.
+
+> If the submission itself loses its connection, the plugin returns `Submission unconfirmed. Check your CogFoundry tasks before retrying.` The task may already have been accepted. Check `GET https://router.cogfoundry.ai/api/v1/tasks/generations/{request_id}` (or the console) before deciding to resubmit.
+
+## 7. Usage, billing, and limits
+
+- **Billing**: All models draw from the same CogFoundry balance and are billed by usage — not billed separately per provider. Dify charges nothing extra.
+- **Usage reporting**: The plugin reports the token usage returned by the API back to Dify (including streaming responses). If the API returns no usage data, Dify may display 0 — **the actual charge shown on the CogFoundry console Credits page is authoritative**.
+- **Pricing and limits**: Refer to the model catalog; the prices included at plugin release are for reference only.
+- **Key scope:** a key is available to the whole workspace, and which models it may call is decided by CogFoundry.
+
+## 8. Troubleshooting
+
+| **Symptom (exact message)** | **Likely cause** | **Fix** |
+| :-- | :-- | :-- |
+| `Invalid or expired CogFoundry API key.` (401) | Key is invalid, mistyped or revoked | Copy the full key from the console again |
+| `A CogFoundry API key and model ID are required.` | The credential was saved with an empty key or model ID | Re-open the credential and fill in both fields |
+| `A CogFoundry API key is required.` | A call or task ran with an empty key (the plugin rejects it before sending a request) | Re-open the credential and enter the key |
+| `Use a chat model for the CogFoundry key check.` | The check-model field holds a multimedia model ID | Leave it empty, or enter a chat model ID |
+| `Check the key's permission to use this model.` (403 when saving the key) | The key has no permission for the check model (the default `deepseek/deepseek-v4-flash` may not be on its allow-list) | Enter a chat model the key is allowed to use into **Model for the billable key check** |
+| `Invalid CogFoundry response.` / `Expected a CogFoundry chat completion.` (when saving the key) | The gateway replied with something that is not a chat completion — for example an error payload, a proxy or gateway interception page, or a response from a different endpoint | Check the instance reaches `router.cogfoundry.ai` directly, then retry |
+| `Check the CogFoundry credit balance and key quota.` (402) | Out of credit, or the key's quota is used up | Top up or use another key |
+| `Check the key's permission to use this model.` (403 on a call) | This key has no permission for the selected model | Check the key's model permissions, or pick another model |
+| `context_size must be a positive integer.` / `max_tokens_to_sample must be a positive integer.` | Context window or output limit is empty, zero, or not a number | Enter a positive integer (the form pre-fills 4096) |
+| `Check the CogFoundry model ID and parameters (HTTP ...).` | Wrong model ID, unsupported parameters, or malformed task JSON | Check the model ID against the catalog and the model's `input_schema` |
+| `CogFoundry rate limit exceeded.` (429 on a chat call) | Vendor rate limit / gateway queuing on a chat model | The gateway queues and retries automatically; lower concurrency and retry later |
+| `CogFoundry task request failed (HTTP 4xx). Check key, quota and parameters.` (a non-200 reply on task submission — 400, 401, 402, 403 or 429) | The generation task was rejected before it started; the gateway's status code is in the brackets | Check the key, credit balance and model parameters; lower concurrency and retry |
+| Polling keeps running, no error (429 / 5xx during polling) | During polling the plugin keeps the task `running` instead of failing — by design | Wait; the task is not lost. It only stops after the 30-minute window |
+| `CogFoundry is unavailable (HTTP 5xx).` | A server-side error (HTTP 5xx) from the gateway or from the upstream model provider | Retry later or switch to another model |
+| `Could not connect to CogFoundry.` (when saving the key) | The request to `router.cogfoundry.ai` could not be completed at the connection level — typical causes are no outbound access, a blocking proxy, or a DNS failure | Check the container's outbound HTTPS (443) and proxy settings |
+| `Use a Dify LLM node with polling support for CogFoundry media models.` | ① A multimedia model is called from a node that does not support polling; ② Dify is older than 1.15.0 | ① Use a Workflow LLM node with polling support; ② Upgrade Dify to 1.15.0+ |
+| `Provide a USER message with a prompt or CogFoundry task JSON.` | The last USER message is empty | Put a text prompt or a JSON object in the last USER message |
+| `This model requires a JSON object matching its CogFoundry task parameters.` | A model that always needs JSON was given plain text | Rewrite the message as JSON following that model's `input_schema` |
+| `Provide a JSON object for the selected model.` | The JSON sets `model` to a different ID, or the object is empty | Drop the `model` field (the plugin fills it in) and send a non-empty object |
+| `Include media URLs in the task JSON instead of attaching files.` | A file was attached to the message | Move the media URL into the JSON body |
+| `Remove callbacks and credentials from the task JSON.` | The JSON contains `api_key`, `authorization`, `callback_url` or `webhook_url` | Remove those fields — the plugin supplies credentials and does not use callbacks |
+| `Invalid CogFoundry task JSON.` | The message starts with `{` or `[` but is not valid JSON | Fix the JSON syntax, or send the prompt as a JSON object if it genuinely begins with those characters |
+| `Invalid CogFoundry request ID.` | A request ID that does not match the expected format: returned by the gateway when the task was submitted, carried in the polling state, or returned by a poll that disagrees with it | **Do not resubmit blindly** — the task may already have been created and billed. Look the task up in the CogFoundry console (or `GET /api/v1/tasks/generations/{request_id}`) first; if it keeps happening, contact support with the request ID |
+| `Submission unconfirmed. Check your CogFoundry tasks before retrying.` | The connection dropped or timed out after the task was sent | The task may already exist. Check `GET /api/v1/tasks/generations/{request_id}` or the console **before** resubmitting — a retry can bill you twice |
+| `CogFoundry task {id} ended with {reason}. Check the task in CogFoundry.` | The generation task itself failed, was cancelled or timed out | Look up the task in the CogFoundry console for the detailed reason, fix the parameters, then resubmit (billed again) |
+| `CogFoundry task {id} completed without text or output URLs.` | The task succeeded but produced nothing returnable | Inspect the task output in the console; check whether that model needs extra output parameters |
+| `Invalid CogFoundry task response.` / `Missing CogFoundry task output.` | The gateway returned something the plugin could not parse | Retry once; if it persists, report it with the request ID |
+| Generation task times out or returns nothing | The task is still running, or the polling window has been exceeded | Check the task status in CogFoundry before retrying; do not retry blindly — a running task can be billed twice |
+| A multimedia model errors after being added as a custom model | Only built-in multimedia models are dispatched to the task endpoint | Use the built-in multimedia model |
+| The model is not in the dropdown at all | Its toggle is switched off in the card, or the plugin has not packaged it yet | Switch the toggle back on; if it is still missing it is not in this plugin version |
+| Knowledge base / embedding unavailable | The plugin registers LLM models only | Configure a separate embedding provider |
+| Request timeouts on self-hosted setups | The connection to `router.cogfoundry.ai` failed at the network level — typical causes are no outbound access, a blocking proxy, or a slow gateway | Check outbound access (443) and proxy settings |
+| Usage shows 0 in Dify | The API returned no usage field | Trust the actual charge on the Credits page in the console |
+
+## 9. Support
+
+When reporting a problem, please include: plugin version, your Dify version (Dify Cloud or self-hosted), the email you registered on CogFoundry with, the model ID, the request ID, the time with timezone, and the error message.
+
+**Do not send API keys, passwords or private prompts**; strip sensitive information from screenshots and logs before sending.
+
+- Support email: [support@cogfoundry.ai](mailto:support@cogfoundry.ai)
+- Source repository: [https://github.com/cogfoundry-labs/dify-plugin](https://github.com/cogfoundry-labs/dify-plugin)
+- Marketplace: [https://marketplace.dify.ai/plugin/cogfoundry/cogfoundry](https://marketplace.dify.ai/plugin/cogfoundry/cogfoundry)

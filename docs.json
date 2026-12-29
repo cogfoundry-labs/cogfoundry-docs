@@ -44,7 +44,8 @@
               "documentation/model-center/codex-desktop",
               "documentation/model-center/claude-code",
               "documentation/model-center/opencode",
-              "documentation/model-center/cline"
+              "documentation/model-center/cline",
+              "dify"
             ]
           },
           {
